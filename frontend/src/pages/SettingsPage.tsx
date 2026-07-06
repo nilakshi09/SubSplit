@@ -89,10 +89,15 @@ export function SettingsPage() {
 
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-[#F7F7F5]">
+      <div className="min-h-screen app-bg">
         <AppHeader />
         <main className="max-w-2xl mx-auto px-6 py-8 pb-20 md:pb-8">
-        <h1 className="text-2xl font-bold text-[#2D3748] mb-8">Settings</h1>
+        <motion.h1
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="text-2xl font-bold text-[#2D3748] mb-8"
+        >Settings</motion.h1>
 
         <div className="space-y-6">
           {/* Profile Section */}
@@ -101,14 +106,17 @@ export function SettingsPage() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className="bg-white rounded-xl p-6 border border-[#E2E8F0]"
+            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
+            className="card-premium p-6 mb-6"
           >
             <div className="flex items-center gap-2 mb-5">
               <User className="w-5 h-5 text-[#16a34a]" />
               <h2 className="text-[#2D3748] font-semibold text-lg">Profile</h2>
             </div>
             <div className="flex items-center gap-4">
-              <Avatar name={user?.name || 'User'} avatarUrl={user?.avatarUrl} size="lg" className="ring-2 ring-white/10" />
+              <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 0 4px rgba(74,222,128,0.2)' }} className="rounded-full">
+                <Avatar name={user?.name || 'User'} avatarUrl={user?.avatarUrl} size="lg" className="ring-2 ring-white/10" />
+              </motion.div>
               <div>
                 <p className="text-[#2D3748] font-medium text-lg">{user?.name}</p>
                 <p className="text-[#718096] text-sm">{user?.email}</p>
@@ -123,7 +131,8 @@ export function SettingsPage() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className="bg-white rounded-xl p-6 border border-[#E2E8F0]"
+            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
+            className="card-premium p-6 mb-6"
           >
             <div className="flex items-center gap-2 mb-1">
               <CreditCard className="w-5 h-5 text-[#16a34a]" />
@@ -149,7 +158,7 @@ export function SettingsPage() {
                     value={paymentInfo.upi_id}
                     onChange={e => setPaymentInfo(prev => ({ ...prev, upi_id: e.target.value }))}
                     placeholder="yourname@upi"
-                    className="w-full bg-[#F7F7F5] border border-[#E2E8F0] rounded-lg px-4 py-2.5 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-teal-500/50 transition-colors"
+                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
                   />
                 </div>
 
@@ -163,7 +172,7 @@ export function SettingsPage() {
                     value={paymentInfo.venmo_handle}
                     onChange={e => setPaymentInfo(prev => ({ ...prev, venmo_handle: e.target.value }))}
                     placeholder="@username"
-                    className="w-full bg-[#F7F7F5] border border-[#E2E8F0] rounded-lg px-4 py-2.5 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-teal-500/50 transition-colors"
+                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
                   />
                 </div>
 
@@ -177,7 +186,7 @@ export function SettingsPage() {
                     value={paymentInfo.paypal_email}
                     onChange={e => setPaymentInfo(prev => ({ ...prev, paypal_email: e.target.value }))}
                     placeholder="email@example.com"
-                    className="w-full bg-[#F7F7F5] border border-[#E2E8F0] rounded-lg px-4 py-2.5 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-teal-500/50 transition-colors"
+                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
                   />
                 </div>
 
@@ -188,9 +197,11 @@ export function SettingsPage() {
                   </label>
                   <div className="flex gap-2">
                     {paymentMethods.map(m => (
-                      <button
+                      <motion.button
                         key={m.key}
                         onClick={() => setPaymentInfo(prev => ({ ...prev, preferred_method: m.key }))}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
                         className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                           paymentInfo.preferred_method === m.key
                             ? 'bg-teal-500/15 text-[#16a34a] border border-[#4ADE80]/50'
@@ -198,20 +209,22 @@ export function SettingsPage() {
                         }`}
                       >
                         {m.label}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
 
                 {/* Save Button */}
-                <button
+                <motion.button
                   onClick={savePaymentInfo}
                   disabled={savingPayment}
+                  whileHover={{ scale: 1.02, boxShadow: '0 8px 25px rgba(74,222,128,0.3)' }}
+                  whileTap={{ scale: 0.97 }}
                   className="w-full mt-2 bg-[#4ADE80] hover:bg-teal-400 disabled:opacity-50 text-[#2D3748] font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {savingPayment && <Loader2 className="w-4 h-4 animate-spin" />}
                   Save Payment Info
-                </button>
+                </motion.button>
               </div>
             )}
           </motion.div>
@@ -222,7 +235,8 @@ export function SettingsPage() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className="bg-white rounded-xl p-6 border border-[#E2E8F0]"
+            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
+            className="card-premium p-6 mb-6"
           >
             <div className="flex items-center gap-2 mb-5">
               <Mail className="w-5 h-5 text-[#16a34a]" />
@@ -269,19 +283,22 @@ export function SettingsPage() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className="bg-white rounded-xl p-6 border border-[#E2E8F0]"
+            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
+            className="card-premium p-6 mb-6"
           >
             <div className="flex items-center gap-2 mb-5">
               <Shield className="w-5 h-5 text-[#16a34a]" />
               <h2 className="text-[#2D3748] font-semibold text-lg">Account</h2>
             </div>
 
-            <button
+            <motion.button
               onClick={logout}
+              whileHover={{ scale: 1.02, boxShadow: '0 4px 15px rgba(239,68,68,0.15)' }}
+              whileTap={{ scale: 0.97 }}
               className="px-4 py-2.5 bg-red-500/10 text-red-400 hover:text-red-300 text-sm font-semibold rounded-lg border border-red-500/20 hover:border-red-500/30 transition-all cursor-pointer"
             >
               Sign Out
-            </button>
+            </motion.button>
           </motion.div>
         </div>
         </main>

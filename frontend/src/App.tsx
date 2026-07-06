@@ -6,6 +6,8 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { MobileNav } from './components/layout/MobileNav';
 import { toastConfig } from './components/ui/Toast';
 import { AnimatePresence } from 'framer-motion';
+import { CustomCursor } from './components/ui/CustomCursor';
+import { ScrollProgressBar } from './components/ui/ScrollProgressBar';
 
 // Pages
 import { LoginPage } from './pages/LoginPage';
@@ -62,6 +64,8 @@ function AppContent() {
 
   return (
     <>
+      <CustomCursor />
+      <ScrollProgressBar />
       <Toaster position="top-right" toastOptions={toastConfig} />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>

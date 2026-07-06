@@ -47,22 +47,24 @@ export function SubscriptionCard({ subscription, mode, onConfirm, onDismiss }: S
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
       transition={{ duration: 0.3, ease: [0, 0, 0.2, 1] }}
-      className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:border-[#4ADE80]/50 transition-colors group"
+      className="sub-card p-4 group"
     >
       {/* Top row: icon + name + amount */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="text-3xl flex-shrink-0" role="img" aria-label={service_name}>
-            {service_icon}
-          </span>
+          <div className="w-12 h-12 rounded-xl bg-[#F0FDF4] flex items-center justify-center flex-shrink-0">
+            <span className="text-2xl" role="img" aria-label={service_name}>
+              {service_icon}
+            </span>
+          </div>
           <div className="min-w-0">
             <h3 className="text-[#2D3748] font-semibold text-sm truncate">{service_name}</h3>
-            <span className="inline-block mt-0.5 text-[11px] font-medium text-[#718096] bg-[#F1F5F4] px-2 py-0.5 rounded-full">
+            <span className="inline-block mt-0.5 text-[11px] font-medium text-[#16a34a] bg-[#F0FDF4] px-2 py-0.5 rounded-full">
               {formatFrequency(frequency)}
             </span>
           </div>
         </div>
-        <span className="text-[#16a34a] font-bold text-lg flex-shrink-0 ml-3">
+        <span className="text-[#16a34a] font-bold text-lg flex-shrink-0 ml-3 tabular-nums">
           {formatCurrency(amount, currency)}
         </span>
       </div>
@@ -75,7 +77,7 @@ export function SubscriptionCard({ subscription, mode, onConfirm, onDismiss }: S
             <span className="text-[11px] text-[#718096] font-medium w-20 flex-shrink-0">
               Confidence
             </span>
-            <div className="flex-1 h-1.5 bg-[#F7F7F5] rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-[#F0F2F0] rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.round(confidence * 100)}%` }}

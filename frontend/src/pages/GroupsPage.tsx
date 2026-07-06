@@ -10,6 +10,16 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { AppHeader } from '../components/layout/AppHeader';
 import { PageWrapper } from '../components/layout/PageWrapper';
 
+// Stagger variants — EXACT same as subscription showcase grid
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+};
+const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
 export function GroupsPage() {
   const navigate = useNavigate();
   const { groups, isLoading, fetchGroups } = useGroups();
@@ -21,19 +31,27 @@ export function GroupsPage() {
 
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-[#F7F7F5]">
+      <div className="min-h-screen app-bg">
         <AppHeader />
 
       {/* Page Title Row */}
       <div className="max-w-6xl mx-auto px-6 pt-8 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <h1 className="text-xl font-bold text-[#2D3748]">My Groups</h1>
-        <button
+        <motion.h1
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="text-2xl font-bold text-[#2D3748]"
+        >My Groups</motion.h1>
+        {/* "New Group" button — EXACT same as landing "Sign Up Free" */}
+        <motion.button
           onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 bg-[#4ADE80] hover:bg-teal-400 text-[#2D3748] text-sm font-medium px-4 py-2 rounded-lg transition-colors cursor-pointer"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="group inline-flex items-center gap-2 bg-gradient-to-r from-[#4ADE80] via-[#22c55e] to-[#4ADE80] bg-[length:200%_auto] hover:bg-[position:100%_0] text-white font-semibold px-6 py-2.5 rounded-full shadow-lg shadow-[#4ADE80]/25 hover:shadow-[0_8px_30px_rgba(74,222,128,0.4)] transition-all duration-500 btn-shimmer"
         >
           <Plus className="w-4 h-4" />
           New Group
-        </button>
+        </motion.button>
       </div>
 
       {/* Main Content */}
@@ -42,7 +60,7 @@ export function GroupsPage() {
         {isLoading && groups.length === 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-xl p-5 border border-[#E2E8F0]">
+              <div key={i} className="group-card p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <Skeleton className="w-10 h-10 rounded-lg" />
                   <Skeleton className="h-5 w-32" />
@@ -70,19 +88,26 @@ export function GroupsPage() {
           />
         )}
 
-        {/* Groups grid */}
+        {/* Groups grid — stagger EXACT same as subscription showcase */}
         {groups.length > 0 && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           >
             {groups.map((group) => (
-              <GroupCard
+              <motion.div
                 key={group.id}
-                group={group}
-                onClick={() => navigate(`/groups/${group.id}`)}
-              />
+                variants={staggerItem}
+                whileHover={{ y: -6, boxShadow: '0 20px 40px rgba(0,0,0,0.08)', borderColor: 'rgba(74,222,128,0.3)' }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <GroupCard
+                  group={group}
+                  onClick={() => navigate(`/groups/${group.id}`)}
+                />
+              </motion.div>
             ))}
           </motion.div>
         )}

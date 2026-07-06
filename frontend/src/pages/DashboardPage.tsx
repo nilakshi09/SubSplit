@@ -61,6 +61,17 @@ function timeAgo(dateStr: string): string {
   return `${days}d ago`;
 }
 
+
+// Stagger variants — EXACT same as Hero.tsx member avatars
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+};
+const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
 export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -106,8 +117,6 @@ export function DashboardPage() {
   const active = subscriptions.filter((s) => s.status === 'active');
   const hasNoData = active.length === 0 && pending.length === 0;
   
-  const isDemoMode = active.some(s => s.service_name === 'Netflix' && s.amount === 649) || 
-                     active.some(s => s.service_name === 'ChatGPT Plus' && s.amount === 1699);
 
   // Monthly spend calculation
   const monthlySpend = active.reduce((sum, sub) => {
@@ -133,26 +142,25 @@ export function DashboardPage() {
 
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-[#F7F7F5]">
+      <div className="min-h-screen app-bg">
         <AppHeader />
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto px-6 py-8 pb-20 md:pb-8">
         {/* Greeting */}
         <div className="flex items-center justify-between mb-8">
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="text-2xl font-bold text-[#2D3748]"
+            transition={{ duration: 0.5, delay: 0.1 }}
           >
-            Good {greeting}, {user?.name?.split(' ')[0]} 👋
-            {isDemoMode && (
-              <span className="ml-3 px-2 py-0.5 rounded text-xs font-medium bg-[#4ADE80]/20 text-[#16a34a] border border-[#4ADE80]/30 align-middle">
-                Demo Mode
-              </span>
-            )}
-          </motion.h1>
+            <h1 className="text-3xl font-bold text-[#2D3748]">
+              Good {greeting}, {user?.name?.split(' ')[0]} 👋
+            </h1>
+            <p className="text-[#718096] text-sm mt-1">
+              {new Date().toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric' })}
+            </p>
+          </motion.div>
           {hasNoData && (
             <button
               onClick={async () => {
@@ -176,39 +184,52 @@ export function DashboardPage() {
           )}
         </div>
 
-        {/* Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+        {/* Stat Cards — stagger EXACT same as hero member avatars */}
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10"
+        >
           {/* Balance Overview — You Owe + Owed to You */}
-          <BalanceOverview />
+          <motion.div variants={staggerItem} whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.08)' }} transition={{ type: 'spring', damping: 20 }}>
+            <BalanceOverview />
+          </motion.div>
 
-          <StatCard
-            title="Active Subscriptions"
-            value={active.length > 0 ? active.length : '—'}
-            icon={<CreditCard className="w-5 h-5" />}
-            color="teal"
-          />
-          <StatCard
-            title="Monthly Spend"
-            value={active.length > 0 ? formatStatCurrency(monthlySpend, primaryCurrency) : '—'}
-            icon={<TrendingUp className="w-5 h-5" />}
-            color="teal"
-          />
-          <StatCard
-            title="Pending Review"
-            value={pending.length > 0 ? pending.length : '—'}
-            icon={<Clock className="w-5 h-5" />}
-            color={pending.length > 0 ? 'orange' : 'default'}
-          />
-        </div>
+          <motion.div variants={staggerItem} whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.08)' }} transition={{ type: 'spring', damping: 20 }}>
+            <StatCard
+              title="Active Subscriptions"
+              value={active.length > 0 ? active.length : '—'}
+              icon={<CreditCard className="w-5 h-5" />}
+              color="teal"
+            />
+          </motion.div>
+          <motion.div variants={staggerItem} whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.08)' }} transition={{ type: 'spring', damping: 20 }}>
+            <StatCard
+              title="Monthly Spend"
+              value={active.length > 0 ? formatStatCurrency(monthlySpend, primaryCurrency) : '—'}
+              icon={<TrendingUp className="w-5 h-5" />}
+              color="teal"
+            />
+          </motion.div>
+          <motion.div variants={staggerItem} whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.08)' }} transition={{ type: 'spring', damping: 20 }}>
+            <StatCard
+              title="Pending Review"
+              value={pending.length > 0 ? pending.length : '—'}
+              icon={<Clock className="w-5 h-5" />}
+              color={pending.length > 0 ? 'orange' : 'default'}
+            />
+          </motion.div>
+        </motion.div>
 
-        {/* Quick Actions */}
+        {/* Quick Actions — EXACT same hover as hero "Settle Up" button */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8"
         >
-          <button
+          <motion.button
             onClick={async () => {
               try {
                 const result = await scanInbox();
@@ -218,42 +239,51 @@ export function DashboardPage() {
               }
             }}
             disabled={isScanning}
-            className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:border-[#4ADE80]/50 transition-all cursor-pointer flex items-center gap-3 text-left disabled:opacity-50"
+            whileHover={{ scale: 1.02, boxShadow: '0 8px 30px rgba(74,222,128,0.1)', borderColor: '#4ADE80' }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', damping: 20 }}
+            className="action-card p-5 flex items-center gap-3 text-left disabled:opacity-50"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
+            <motion.div whileHover={{ scale: 1.2, rotate: 5 }} className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
               <ScanLine className="w-5 h-5 text-[#16a34a]" />
-            </div>
+            </motion.div>
             <div>
               <p className="text-sm font-medium text-[#2D3748]">Scan Gmail</p>
               <p className="text-xs text-[#718096]">Auto-detect subscriptions</p>
             </div>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             onClick={() => navigate('/groups')}
-            className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:border-[#4ADE80]/50 transition-all cursor-pointer flex items-center gap-3 text-left"
+            whileHover={{ scale: 1.02, boxShadow: '0 8px 30px rgba(74,222,128,0.1)', borderColor: '#4ADE80' }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', damping: 20 }}
+            className="action-card p-5 flex items-center gap-3 text-left"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
+            <motion.div whileHover={{ scale: 1.2, rotate: 5 }} className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
               <Users className="w-5 h-5 text-[#16a34a]" />
-            </div>
+            </motion.div>
             <div>
               <p className="text-sm font-medium text-[#2D3748]">Create Group</p>
               <p className="text-xs text-[#718096]">Split with friends</p>
             </div>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             onClick={() => setShowAddSub(true)}
-            className="bg-white rounded-xl p-4 border border-[#E2E8F0] hover:border-[#4ADE80]/50 transition-all cursor-pointer flex items-center gap-3 text-left"
+            whileHover={{ scale: 1.02, boxShadow: '0 8px 30px rgba(74,222,128,0.1)', borderColor: '#4ADE80' }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: 'spring', damping: 20 }}
+            className="action-card p-5 flex items-center gap-3 text-left"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
+            <motion.div whileHover={{ scale: 1.2, rotate: 5 }} className="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
               <Plus className="w-5 h-5 text-[#16a34a]" />
-            </div>
+            </motion.div>
             <div>
               <p className="text-sm font-medium text-[#2D3748]">Add Subscription</p>
               <p className="text-xs text-[#718096]">Track manually</p>
             </div>
-          </button>
+          </motion.button>
         </motion.div>
 
         {/* Pending Review */}
@@ -270,7 +300,7 @@ export function DashboardPage() {
           className="mt-10 mb-10"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[#2D3748]">Recent Activity</h2>
+            <h2 className="section-heading">Recent Activity</h2>
             <button
               onClick={() => navigate('/notifications')}
               className="text-[#16a34a] hover:text-[#22c55e] text-sm font-medium transition-colors flex items-center gap-1"
@@ -283,16 +313,19 @@ export function DashboardPage() {
             <p className="text-sm text-[#718096]">No recent activity</p>
           ) : (
             <div className="space-y-2">
-              {recentNotifications.map((notif) => (
+              {recentNotifications.map((notif, index) => (
                 <motion.div
                   key={notif.id}
                   initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="flex items-center gap-3 p-3 bg-white rounded-lg border border-[#E2E8F0] hover:border-[#E2E8F0] transition-colors"
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
+                  whileHover={{ x: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.06)', backgroundColor: 'rgba(74,222,128,0.03)', borderRadius: '12px' }}
+                  className="activity-item flex items-center gap-3 p-3"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
+                  <motion.div whileHover={{ rotate: 15, scale: 1.1 }} className="w-8 h-8 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center flex-shrink-0">
                     <Bell className="w-4 h-4 text-[#16a34a]" />
-                  </div>
+                  </motion.div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-[#2D3748] font-medium truncate">{notif.title}</p>
                   </div>
@@ -310,7 +343,7 @@ export function DashboardPage() {
           transition={{ delay: 0.4 }}
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[#2D3748]">Your Groups</h2>
+            <h2 className="section-heading">Your Groups</h2>
             <button
               onClick={() => navigate('/groups')}
               className="text-[#16a34a] hover:text-[#22c55e] text-sm font-medium transition-colors flex items-center gap-1"
@@ -335,7 +368,13 @@ export function DashboardPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {groups.slice(0, 4).map((group) => (
-                <GroupCard key={group.id} group={group} onClick={() => navigate(`/groups/${group.id}`)} />
+                <motion.div
+                  key={group.id}
+                  whileHover={{ y: -4, boxShadow: '0 16px 40px rgba(74,222,128,0.1)', borderColor: 'rgba(74,222,128,0.3)' }}
+                  transition={{ type: 'spring', damping: 20 }}
+                >
+                  <GroupCard group={group} onClick={() => navigate(`/groups/${group.id}`)} />
+                </motion.div>
               ))}
             </div>
           )}
