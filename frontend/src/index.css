@@ -14,7 +14,7 @@ html {
 
 body {
   font-family: 'Inter', sans-serif;
-  background-color: #F7F7F5;
+  background-color: #F0F2F0;
   color: #2D3748;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -41,3 +41,311 @@ html { scroll-behavior: smooth; }
 /* Remove number input arrows */
 input[type=number]::-webkit-outer-spin-button,
 input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Custom Enhancement Animations & Utilities */
+.nav-link-hover {
+  position: relative;
+  text-decoration: none;
+  display: inline-block;
+}
+.nav-link-hover::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  transform: scaleX(0);
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background-color: #4ADE80;
+  transform-origin: bottom right;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-link-hover:hover::after {
+  transform: scaleX(1);
+  transform-origin: bottom left;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.6s ease-in-out;
+  pointer-events: none;
+}
+.btn-shimmer:hover::after {
+  left: 150%;
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.bg-gradient-animate {
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+@keyframes text-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.text-shimmer-animate {
+  background-size: 200% auto;
+  animation: text-shimmer 4s linear infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+.section-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #E2E8F0, transparent);
+}
+
+.heading-hover {
+  transition: text-shadow 0.3s ease, transform 0.3s ease;
+}
+.heading-hover:hover {
+  text-shadow: 0 4px 20px rgba(74, 222, 128, 0.25);
+}
+
+.border-draw-btn {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+.border-draw-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  padding: 2px;
+  background: linear-gradient(90deg, #4ADE80, #2D3748, #4ADE80);
+  background-size: 200% 100%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease, background-position 0.6s ease;
+  pointer-events: none;
+}
+.border-draw-btn:hover::before {
+  opacity: 1;
+  background-position: 100% 0;
+}
+
+@keyframes border-glow-cycle {
+  0%, 100% { border-color: #4ADE80; box-shadow: 0 0 15px rgba(74, 222, 128, 0.2); }
+  50% { border-color: #86EFAC; box-shadow: 0 0 25px rgba(74, 222, 128, 0.4); }
+}
+.animate-border-glow {
+  animation: border-glow-cycle 3s ease-in-out infinite;
+}
+
+/* Shimmer effect for buttons */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background-size: 200% auto;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Smooth focus transitions for form elements */
+input, textarea, select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Custom scrollbar for app pages */
+.app-scrollbar::-webkit-scrollbar { width: 4px; }
+.app-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.app-scrollbar::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 2px; }
+
+/* Smooth transition for all clickable items */
+.clickable-transition {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Cursor hide on pages that use custom cursor */
+body {
+  cursor: none;
+}
+@media (max-width: 768px) {
+  body {
+    cursor: auto;
+  }
+}
+
+/* ===== PREMIUM UI OVERHAUL STYLES ===== */
+
+/* Mesh gradient background for app pages */
+.app-bg {
+  background-color: #F0F2F0;
+  background-image: 
+    radial-gradient(at 20% 20%, rgba(74, 222, 128, 0.06) 0px, transparent 50%),
+    radial-gradient(at 80% 80%, rgba(74, 222, 128, 0.04) 0px, transparent 50%),
+    radial-gradient(at 50% 0%, rgba(74, 222, 128, 0.05) 0px, transparent 50%);
+}
+
+/* Premium card style */
+.card-premium {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  transition: all 0.25s ease;
+}
+.card-premium:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  border-color: rgba(74,222,128,0.25);
+  transform: translateY(-2px);
+}
+
+/* Stat card with green accent top border */
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  border-top: 3px solid #4ADE80;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  transition: all 0.25s ease;
+}
+.stat-card:hover {
+  box-shadow: 0 8px 30px rgba(74,222,128,0.12);
+  transform: translateY(-3px);
+}
+
+/* Section heading style */
+.section-heading {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #2D3748;
+  letter-spacing: -0.01em;
+}
+
+/* Green gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #2D3748 0%, #4ADE80 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Subscription card hover */
+.sub-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.sub-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #4ADE80;
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+  border-radius: 0 2px 2px 0;
+}
+.sub-card:hover::before {
+  transform: scaleY(1);
+}
+.sub-card:hover {
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  transform: translateX(3px);
+}
+
+/* Quick action card */
+.action-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.action-card:hover {
+  border-color: #4ADE80;
+  box-shadow: 0 8px 25px rgba(74,222,128,0.12);
+  transform: translateY(-3px);
+}
+
+/* Group card */
+.group-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+.group-card:hover {
+  border-color: rgba(74,222,128,0.4);
+  box-shadow: 0 12px 35px rgba(74,222,128,0.1);
+  transform: translateY(-4px);
+}
+
+/* Activity item */
+.activity-item {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+.activity-item:hover {
+  background: #F0FDF4;
+  border-color: rgba(74,222,128,0.3);
+  transform: translateX(4px);
+}
+
+/* Balance card — special treatment */
+.balance-positive {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%);
+  border: 1px solid #FED7AA;
+  border-radius: 16px;
+}
+.balance-settled {
+  background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 100%);
+  border: 1px solid #BBF7D0;
+  border-radius: 16px;
+}
+
+/* Notification badge pulse */
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(239,68,68,0); }
+}
+.badge-pulse {
+  animation: badge-pulse 2s infinite;
+}

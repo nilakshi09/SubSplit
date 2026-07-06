@@ -104,3 +104,48 @@ authRoutes.delete('/gmail-access', authGuard, async (req: Request, res: Response
     next(error);
   }
 });
+
+// POST /api/auth/email-login
+authRoutes.post('/email-login', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { supabaseToken, email, name } = req.body;
+
+    if (!supabaseToken || !email) {
+      return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Missing required fields' } });
+    }
+
+    const { createClient } = await import('@supabase/supabase-js');
+    const supabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    const { data: { user }, error } = await supabaseClient.auth.getUser(supabaseToken);
+
+    if (error || !user) {
+      return res.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Invalid token' } });
+    }
+
+    const { data: dbUser, error: dbError } = await supabaseAdmin
+      .from('users')
+      .upsert({
+        email: user.email!,
+        name: name || user.email!.split('@')[0],
+        google_id: `email_${user.id}`,
+        gmail_connected: false,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'email' })
+      .select('id, email, name')
+      .single();
+
+    if (dbError || !dbUser) {
+      return res.status(500).json({ error: { code: 'DB_ERROR', message: 'Failed to create user' } });
+    }
+
+    const token = jwt.sign(
+      { sub: dbUser.id, email: dbUser.email, name: dbUser.name, gmail_connected: false },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRY as jwt.SignOptions['expiresIn'] }
+    );
+
+    res.json({ token, user: { id: dbUser.id, email: dbUser.email, name: dbUser.name } });
+  } catch (error) {
+    next(error);
+  }
+});

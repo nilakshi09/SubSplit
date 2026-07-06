@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-// import { Plus, CreditCard, Filter, Search } from 'lucide-react';
 import { Plus, CreditCard } from 'lucide-react';
 import { useSubscriptions } from '../hooks/useSubscriptions';
 import { SubscriptionCard } from '../components/subscriptions/SubscriptionCard';
@@ -37,6 +36,16 @@ function getCurrencySymbol(currency: string): string {
   }
 }
 
+// Stagger variants — EXACT same as showcase grid
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+};
+const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0 },
+};
+
 export function SubscriptionsPage() {
   const { subscriptions, isLoading: loading, fetchSubscriptions } = useSubscriptions();
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
@@ -66,53 +75,75 @@ export function SubscriptionsPage() {
 
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-[#F7F7F5]">
+      <div className="min-h-screen app-bg">
         <AppHeader />
 
         <main className="max-w-6xl mx-auto px-6 py-8 pb-20 md:pb-8">
         {/* Header row */}
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-[#2D3748]">My Subscriptions</h1>
-          <button
+          <motion.h1
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="text-2xl font-bold text-[#2D3748]"
+          >My Subscriptions</motion.h1>
+          {/* "Add Subscription" button — same gradient as "Sign Up Free" */}
+          <motion.button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 bg-[#4ADE80] hover:bg-teal-400 text-[#2D3748] text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className="group inline-flex items-center gap-2 bg-gradient-to-r from-[#4ADE80] via-[#22c55e] to-[#4ADE80] bg-[length:200%_auto] hover:bg-[position:100%_0] text-white font-semibold px-6 py-2.5 rounded-full shadow-lg shadow-[#4ADE80]/25 hover:shadow-[0_8px_30px_rgba(74,222,128,0.4)] transition-all duration-500 btn-shimmer"
           >
             <Plus size={16} />
             Add Subscription
-          </button>
+          </motion.button>
         </div>
 
-        {/* Filter tabs */}
-        <div className="flex gap-2 mb-6 overflow-x-auto whitespace-nowrap pb-2">
+        {/* Filter tabs — animated sliding background */}
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-1 inline-flex gap-1 mb-6">
           {FILTER_TABS.map((tab) => (
-            <button
+            <motion.button
               key={tab.key}
               onClick={() => setActiveFilter(tab.key)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+              whileHover={{ scale: activeFilter === tab.key ? 1 : 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer relative ${
                 activeFilter === tab.key
-                  ? 'bg-teal-500/15 text-[#16a34a] border border-[#4ADE80]/50'
-                  : 'bg-[#F7F7F5] text-[#718096] border border-[#E2E8F0] hover:border-white/20'
+                  ? 'text-white'
+                  : 'text-[#718096] hover:text-[#2D3748]'
               }`}
             >
-              {tab.label}
-            </button>
+              {activeFilter === tab.key && (
+                <motion.div
+                  layoutId="filter-tab-bg"
+                  className="absolute inset-0 bg-[#4ADE80] rounded-lg z-0"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{tab.label}</span>
+            </motion.button>
           ))}
         </div>
 
         {/* Summary bar */}
-        <div className="bg-white rounded-xl p-4 border border-[#E2E8F0] mb-6 flex items-center gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+          className="bg-gradient-to-r from-[#F0FDF4] to-white rounded-2xl p-5 border border-[#BBF7D0] mb-6 flex items-center gap-6"
+        >
           <div>
             <p className="text-[#718096] text-xs">Total Monthly Spend</p>
-            <p className="text-[#2D3748] font-semibold">
+            <p className="text-xl font-bold gradient-text">
               {getCurrencySymbol(primaryCurrency)}{totalMonthlySpend.toFixed(2)}
             </p>
           </div>
           <div className="w-px h-8 bg-[#F1F5F4]" />
           <div>
             <p className="text-[#718096] text-xs">Active</p>
-            <p className="text-[#2D3748] font-semibold">{activeSubscriptions.length}</p>
+            <p className="text-xl font-bold text-[#2D3748]">{activeSubscriptions.length}</p>
           </div>
-        </div>
+        </motion.div>
 
         {/* Content */}
         {loading ? (
@@ -128,13 +159,18 @@ export function SubscriptionsPage() {
             description={EMPTY_MESSAGES[activeFilter].description}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredSubscriptions.map((sub: any, index: number) => (
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {filteredSubscriptions.map((sub: any) => (
               <motion.div
                 key={sub.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
+                variants={staggerItem}
+                whileHover={{ y: -6, scale: 1.01, boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}
+                whileTap={{ scale: 0.99 }}
                 onClick={() => setSelectedSubscription(sub)}
                 className="cursor-pointer"
               >
@@ -144,7 +180,7 @@ export function SubscriptionsPage() {
                 />
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </main>
 
