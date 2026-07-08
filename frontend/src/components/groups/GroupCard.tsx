@@ -24,9 +24,9 @@ export function GroupCard({ group, onClick }: GroupCardProps) {
     >
       {/* Top: icon + name */}
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#4ADE80]/20 to-[#4ADE80]/5 flex items-center justify-center border border-[#4ADE80]/20 flex-shrink-0">
-          <span className="text-2xl font-bold text-[#16a34a]">
-            {group.name.charAt(0).toUpperCase()}
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F0FDF4] to-white border border-[#E2E8F0] flex items-center justify-center shadow-sm flex-shrink-0">
+          <span className="text-3xl leading-none">
+            {group.emoji}
           </span>
         </div>
         <h3 className="text-[#2D3748] font-bold text-xl truncate">{group.name}</h3>
