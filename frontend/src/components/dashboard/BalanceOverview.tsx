@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp, CheckCircle } from 'lucide-react';
 import { useBalances } from '../../hooks/useBalances';
 
 function formatCurrency(amount: number, currency: string = 'INR'): string {
@@ -27,7 +27,9 @@ export function BalanceOverview() {
         className="bg-white rounded-xl p-6 border border-[#E2E8F0] col-span-1 sm:col-span-2 flex items-center justify-center"
       >
         <div className="text-center py-2">
-          <p className="text-2xl mb-1">🎉</p>
+          <div className="w-12 h-12 rounded-full bg-[#F0FDF4] flex items-center justify-center mx-auto mb-3">
+            <CheckCircle size={24} className="text-[#16a34a]" />
+          </div>
           <p className="text-[#16a34a] font-semibold text-lg">All settled up!</p>
           <p className="text-[#718096] text-xs mt-1">No outstanding balances across groups</p>
         </div>

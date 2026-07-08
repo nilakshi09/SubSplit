@@ -34,11 +34,185 @@ export default function Hero() {
   const navigate = useNavigate();
   return (
     <section className="min-h-screen flex flex-col items-center justify-center app-bg px-6 pt-16 pb-12 relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(at 20% 20%, rgba(74,222,128,0.06) 0px, transparent 50%), radial-gradient(at 80% 80%, rgba(74,222,128,0.04) 0px, transparent 50%)'
-        }}
-      />
+      {/* Premium animated background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+
+        {/* Large slow-moving gradient orbs — slate/neutral, NOT green */}
+        <motion.div
+          animate={{ 
+            x: [0, 60, 20, 0], 
+            y: [0, -40, 20, 0],
+            scale: [1, 1.1, 0.95, 1]
+          }}
+          transition={{ repeat: Infinity, duration: 20, ease: 'easeInOut' }}
+          className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full"
+          style={{ 
+            background: 'radial-gradient(circle, rgba(203,213,225,0.25) 0%, transparent 70%)',
+            filter: 'blur(40px)'
+          }}
+        />
+        <motion.div
+          animate={{ 
+            x: [0, -50, -20, 0], 
+            y: [0, 30, -20, 0],
+            scale: [1, 0.9, 1.05, 1]
+          }}
+          transition={{ repeat: Infinity, duration: 25, ease: 'easeInOut', delay: 5 }}
+          className="absolute -bottom-32 -right-32 w-[600px] h-[600px] rounded-full"
+          style={{ 
+            background: 'radial-gradient(circle, rgba(148,163,184,0.2) 0%, transparent 70%)',
+            filter: 'blur(50px)'
+          }}
+        />
+        <motion.div
+          animate={{ 
+            x: [0, 30, -30, 0], 
+            y: [0, -30, 30, 0]
+          }}
+          transition={{ repeat: Infinity, duration: 30, ease: 'easeInOut', delay: 10 }}
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full"
+          style={{ 
+            background: 'radial-gradient(circle, rgba(74,222,128,0.06) 0%, transparent 70%)',
+            filter: 'blur(40px)'
+          }}
+        />
+
+        {/* Floating geometric shapes */}
+        <motion.div
+          animate={{ 
+            rotate: [0, 360],
+            y: [0, -30, 0]
+          }}
+          transition={{ 
+            rotate: { repeat: Infinity, duration: 30, ease: 'linear' },
+            y: { repeat: Infinity, duration: 8, ease: 'easeInOut' }
+          }}
+          className="absolute top-24 right-[15%] w-16 h-16 border-2 border-[#E2E8F0] rounded-2xl opacity-60"
+        />
+        <motion.div
+          animate={{ 
+            rotate: [0, -360],
+            y: [0, 25, 0]
+          }}
+          transition={{ 
+            rotate: { repeat: Infinity, duration: 40, ease: 'linear' },
+            y: { repeat: Infinity, duration: 10, ease: 'easeInOut', delay: 2 }
+          }}
+          className="absolute bottom-40 left-[12%] w-10 h-10 border-2 border-[#CBD5E0] rounded-xl opacity-50"
+        />
+        <motion.div
+          animate={{ 
+            rotate: [0, 360],
+            x: [0, 15, 0]
+          }}
+          transition={{ 
+            rotate: { repeat: Infinity, duration: 20, ease: 'linear' },
+            x: { repeat: Infinity, duration: 6, ease: 'easeInOut', delay: 1 }
+          }}
+          className="absolute top-1/2 left-[8%] w-8 h-8 border border-[#E2E8F0] rounded-lg opacity-40"
+        />
+        <motion.div
+          animate={{ 
+            rotate: [45, 405],
+            y: [0, -20, 0]
+          }}
+          transition={{ 
+            rotate: { repeat: Infinity, duration: 35, ease: 'linear' },
+            y: { repeat: Infinity, duration: 7, ease: 'easeInOut', delay: 3 }
+          }}
+          className="absolute top-36 left-[20%] w-6 h-6 border border-[#CBD5E0] rounded opacity-40"
+          style={{ transform: 'rotate(45deg)' }}
+        />
+        <motion.div
+          animate={{ 
+            rotate: [0, -360],
+            x: [0, -20, 0],
+            y: [0, 15, 0]
+          }}
+          transition={{ 
+            rotate: { repeat: Infinity, duration: 45, ease: 'linear' },
+            x: { repeat: Infinity, duration: 9, ease: 'easeInOut' },
+            y: { repeat: Infinity, duration: 7, ease: 'easeInOut', delay: 2 }
+          }}
+          className="absolute bottom-48 right-[20%] w-12 h-12 border border-[#E2E8F0] rounded-2xl opacity-45"
+        />
+
+        {/* Floating dots grid — subtle */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            animate={{ 
+              y: [0, i % 2 === 0 ? -15 : 15, 0],
+              opacity: [0.3, 0.6, 0.3]
+            }}
+            transition={{ 
+              repeat: Infinity, 
+              duration: 6 + i * 1.5, 
+              ease: 'easeInOut',
+              delay: i * 0.8
+            }}
+            className="absolute rounded-full"
+            style={{
+              width: i % 3 === 0 ? '6px' : i % 3 === 1 ? '4px' : '8px',
+              height: i % 3 === 0 ? '6px' : i % 3 === 1 ? '4px' : '8px',
+              backgroundColor: i % 2 === 0 ? '#CBD5E0' : '#4ADE80',
+              left: `${15 + i * 13}%`,
+              top: `${20 + (i % 3) * 25}%`,
+            }}
+          />
+        ))}
+
+        {/* Animated dashed circle */}
+        <motion.div
+          animate={{ rotate: [0, 360] }}
+          transition={{ repeat: Infinity, duration: 60, ease: 'linear' }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full opacity-[0.04]"
+          style={{ 
+            border: '1px dashed #2D3748',
+          }}
+        />
+        <motion.div
+          animate={{ rotate: [0, -360] }}
+          transition={{ repeat: Infinity, duration: 80, ease: 'linear' }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full opacity-[0.03]"
+          style={{ 
+            border: '1px dashed #2D3748',
+          }}
+        />
+
+        {/* Subtle grid pattern */}
+        <div 
+          className="absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage: `
+              linear-gradient(#2D3748 1px, transparent 1px),
+              linear-gradient(90deg, #2D3748 1px, transparent 1px)
+            `,
+            backgroundSize: '60px 60px'
+          }}
+        />
+
+        {/* Top-right decorative corner */}
+        <motion.div
+          animate={{ opacity: [0.3, 0.6, 0.3] }}
+          transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
+          className="absolute top-0 right-0 w-64 h-64 opacity-30"
+          style={{
+            background: 'radial-gradient(circle at top right, rgba(74,222,128,0.12) 0%, transparent 60%)'
+          }}
+        />
+        
+        {/* Bottom-left decorative corner */}
+        <motion.div
+          animate={{ opacity: [0.2, 0.5, 0.2] }}
+          transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 2 }}
+          className="absolute bottom-0 left-0 w-64 h-64 opacity-20"
+          style={{
+            background: 'radial-gradient(circle at bottom left, rgba(203,213,225,0.3) 0%, transparent 60%)'
+          }}
+        />
+
+      </div>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Users, CreditCard } from 'lucide-react';
 
 interface GroupCardProps {
   group: {
@@ -22,9 +22,13 @@ export function GroupCard({ group, onClick }: GroupCardProps) {
       onClick={onClick}
       className="group-card p-6 cursor-pointer group relative"
     >
-      {/* Top: emoji + name */}
+      {/* Top: icon + name */}
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-4xl flex-shrink-0">{group.emoji}</span>
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#4ADE80]/20 to-[#4ADE80]/5 flex items-center justify-center border border-[#4ADE80]/20 flex-shrink-0">
+          <span className="text-2xl font-bold text-[#16a34a]">
+            {group.name.charAt(0).toUpperCase()}
+          </span>
+        </div>
         <h3 className="text-[#2D3748] font-bold text-xl truncate">{group.name}</h3>
       </div>
 
@@ -34,12 +38,14 @@ export function GroupCard({ group, onClick }: GroupCardProps) {
       )}
 
       {/* Bottom row: member count + subscription count */}
-      <div className="flex items-center gap-4 mt-auto pt-4 border-t border-[#E2E8F0]">
-        <span className="text-[#718096] text-xs flex items-center gap-1">
-          👥 {group.memberCount ?? 0} member{(group.memberCount ?? 0) !== 1 ? 's' : ''}
+      <div className="flex items-center gap-4 text-[#718096] text-sm mt-auto pt-3 border-t border-[#E2E8F0]">
+        <span className="flex items-center gap-1.5">
+          <Users size={14} />
+          {group.memberCount ?? 0} member{(group.memberCount ?? 0) !== 1 ? 's' : ''}
         </span>
-        <span className="text-[#718096] text-xs flex items-center gap-1">
-          💳 {group.subscriptionCount ?? 0} subscription{(group.subscriptionCount ?? 0) !== 1 ? 's' : ''}
+        <span className="flex items-center gap-1.5">
+          <CreditCard size={14} />
+          {group.subscriptionCount ?? 0} subscription{(group.subscriptionCount ?? 0) !== 1 ? 's' : ''}
         </span>
       </div>
       <ArrowRight className="absolute bottom-5 right-5 w-4 h-4 text-[#718096] opacity-0 group-hover:opacity-100 transition-opacity" />
