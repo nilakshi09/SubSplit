@@ -248,7 +248,7 @@ export default function Hero() {
           className="text-4xl sm:text-5xl md:text-[56px] font-bold text-slate-800 leading-[1.1] tracking-tight mb-6 heading-hover"
         >
           <span className="inline-block">
-            {['Your', 'subscriptions.'].map((word, i) => (
+            {['Your', 'subscriptions'].map((word, i) => (
               <motion.span
                 key={i}
                 variants={{
