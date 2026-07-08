@@ -9,13 +9,30 @@ interface CreateGroupFormProps {
   onSuccess: (group: any) => void;
 }
 
-const EMOJI_OPTIONS = ['👥', '🏠', '🎓', '💼', '🎮', '✈️', '🎵', '💪'];
+const EMOJI_OPTIONS = [
+  { emoji: '⚡', label: 'Squad' },
+  { emoji: '🎯', label: 'Goals' },
+  { emoji: '🏡', label: 'Home' },
+  { emoji: '🎓', label: 'College' },
+  { emoji: '💼', label: 'Work' },
+  { emoji: '🎮', label: 'Gaming' },
+  { emoji: '✈️', label: 'Travel' },
+  { emoji: '🎵', label: 'Music' },
+  { emoji: '🍕', label: 'Food' },
+  { emoji: '🏋️', label: 'Fitness' },
+  { emoji: '📚', label: 'Study' },
+  { emoji: '🌿', label: 'Nature' },
+  { emoji: '🔥', label: 'Hot' },
+  { emoji: '💎', label: 'Premium' },
+  { emoji: '🚀', label: 'Launch' },
+  { emoji: '🎪', label: 'Fun' },
+];
 
 export function CreateGroupForm({ onClose, onSuccess }: CreateGroupFormProps) {
   const { createGroup } = useGroups();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [emoji, setEmoji] = useState('👥');
+  const [emoji, setEmoji] = useState('⚡');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,19 +85,20 @@ export function CreateGroupForm({ onClose, onSuccess }: CreateGroupFormProps) {
               <label className="block text-sm font-medium text-[#718096] mb-2">
                 Choose an emoji
               </label>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-8 gap-2">
                 {EMOJI_OPTIONS.map((e) => (
                   <button
-                    key={e}
+                    key={e.emoji}
                     type="button"
-                    onClick={() => setEmoji(e)}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl transition-all cursor-pointer ${
-                      emoji === e
-                        ? 'bg-[#4ADE80]/20 border-2 border-teal-500 scale-110'
-                        : 'bg-[#F7F7F5] border-2 border-transparent hover:bg-[#F1F5F4]'
+                    onClick={() => setEmoji(e.emoji)}
+                    title={e.label}
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-all duration-150 cursor-pointer ${
+                      emoji === e.emoji
+                        ? 'bg-[#F0FDF4] border-2 border-[#4ADE80] shadow-[0_0_0_3px_rgba(74,222,128,0.1)] scale-110'
+                        : 'border border-[#E2E8F0] bg-white hover:bg-[#F0FDF4] hover:border-[#4ADE80]'
                     }`}
                   >
-                    {e}
+                    {e.emoji}
                   </button>
                 ))}
               </div>
