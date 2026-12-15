@@ -69,7 +69,16 @@ subscriptionRoutes.post('/scan', async (req, res, next) => {
 
     res.json({
       message: 'Inbox scan complete',
-      detected: result.detected.length,
+      // Subscriptions newly added to Pending Review by this scan
+      detected: result.newlyAdded.length,
+      // Subscriptions found in Gmail that the user already tracks
+      alreadyTracked: result.detected.length - result.newlyAdded.length,
+      // New charges recorded for subscriptions the user already has (one per email)
+      chargesRecorded: result.chargesRecorded.map((c) => ({
+        serviceName: c.serviceName,
+        amount: c.amount,
+        currency: c.currency,
+      })),
       totalProcessed: result.total,
       errors: result.errors,
     });

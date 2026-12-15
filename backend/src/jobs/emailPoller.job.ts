@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import { supabaseAdmin } from '../utils/supabase.js';
 import { scanInbox } from '../services/gmail/emailIngestion.js';
-import { notifyChargeDetected } from '../services/notification/notificationService.js';
+import { notifySubscriptionDetected } from '../services/notification/notificationService.js';
 
 /**
  * Runs every 5 minutes.
@@ -30,16 +30,23 @@ export function startEmailPollerJob(): void {
         try {
           const result = await scanInbox(user.id);
           
-          if (result.detected.length > 0) {
-            console.log(`📧 [EmailPoller] Found ${result.detected.length} new subscriptions for ${user.email}`);
-            
-            // Notify user about newly detected subscriptions
-            for (const detected of result.detected) {
-              await notifyChargeDetected(
+          // Charges for already-tracked subscriptions are recorded and notified
+          // (once per email) inside scanInbox.
+          if (result.chargesRecorded.length > 0) {
+            console.log(`📧 [EmailPoller] Recorded ${result.chargesRecorded.length} charges for user ${user.id}`);
+          }
+
+          // Only notify for subscriptions saved for the first time in this cycle.
+          // Already-known ones are found again on every poll and must stay silent.
+          if (result.newlyAdded.length > 0) {
+            console.log(`📧 [EmailPoller] Found ${result.newlyAdded.length} new subscriptions for user ${user.id}`);
+
+            for (const added of result.newlyAdded) {
+              await notifySubscriptionDetected(
                 user.id,
-                detected.serviceName,
-                detected.amount,
-                detected.currency,
+                added.serviceName,
+                added.amount,
+                added.currency,
               );
             }
           }

@@ -1,6 +1,7 @@
 import { getGmailClient, extractEmailBody, getHeader } from './gmailClient.js';
 import { parseEmail, ParsedSubscription } from '../../utils/emailParser.js';
 import { supabaseAdmin } from '../../utils/supabase.js';
+import { recordDetectedCharges, RecordedCharge } from '../recurring/chargeProcessor.js';
 
 const BILLING_QUERY = [
   'subject:(receipt OR invoice OR payment OR billing OR subscription OR charge OR renewal OR "payment confirmation" OR "order confirmation" OR netflix OR spotify OR amazon OR "amount charged" OR "thank you for your payment")',
@@ -10,6 +11,8 @@ const BILLING_QUERY = [
 
 export async function scanInbox(userId: string): Promise<{
   detected: ParsedSubscription[];
+  newlyAdded: ParsedSubscription[];
+  chargesRecorded: RecordedCharge[];
   total: number;
   errors: number;
 }> {
@@ -56,9 +59,13 @@ export async function scanInbox(userId: string): Promise<{
   const deduped = deduplicateByFingerprint(detected);
 
   // 4. Save as pending subscriptions (skip already existing)
-  await savePendingSubscriptions(userId, deduped);
+  const newlyAdded = await savePendingSubscriptions(userId, deduped);
 
-  return { detected: deduped, total: messages.length, errors };
+  // 5. Billing emails for subscriptions the user already has active = a new charge.
+  //    Each email is recorded at most once (and a notification is sent once).
+  const chargesRecorded = await recordDetectedCharges(userId, detected);
+
+  return { detected: deduped, newlyAdded, chargesRecorded, total: messages.length, errors };
 }
 
 function deduplicateByFingerprint(parsed: ParsedSubscription[]): ParsedSubscription[] {
@@ -72,25 +79,48 @@ function deduplicateByFingerprint(parsed: ParsedSubscription[]): ParsedSubscript
   return Array.from(map.values());
 }
 
-async function savePendingSubscriptions(userId: string, parsed: ParsedSubscription[]) {
+/**
+ * Saves detected subscriptions as 'pending' and returns only the ones that were
+ * actually inserted. Anything the user already has (any status, including
+ * archived/dismissed) is skipped, so the same email never produces a new row.
+ */
+async function savePendingSubscriptions(
+  userId: string,
+  parsed: ParsedSubscription[],
+): Promise<ParsedSubscription[]> {
+  const inserted: ParsedSubscription[] = [];
+
   for (const p of parsed) {
-    // Check if already exists
-    const { data: existing } = await supabaseAdmin
+    // Already tracked with the same fingerprint?
+    const { data: byFingerprint } = await supabaseAdmin
       .from('subscriptions')
       .select('id')
       .eq('owner_id', userId)
       .eq('fingerprint', p.fingerprint)
-      .single();
+      .limit(1);
 
-    if (existing) continue; // Skip duplicates
+    if (byFingerprint && byFingerprint.length > 0) continue;
 
-    await supabaseAdmin.from('subscriptions').insert({
+    // Already tracked under the same service + amount (e.g. added manually)?
+    const { data: bySameService } = await supabaseAdmin
+      .from('subscriptions')
+      .select('id')
+      .eq('owner_id', userId)
+      .ilike('service_name', p.serviceName)
+      .eq('amount', p.amount)
+      .limit(1);
+
+    if (bySameService && bySameService.length > 0) continue;
+
+    const { error } = await supabaseAdmin.from('subscriptions').insert({
       owner_id: userId,
       service_name: p.serviceName,
       service_icon: p.serviceIcon,
       amount: p.amount,
       currency: p.currency,
-      frequency: p.frequency,
+      // DB only allows monthly/quarterly/semi_annual/annual — a single email
+      // can't tell us the cycle, so default to monthly until the user edits it.
+      frequency: p.frequency === 'unknown' ? 'monthly' : p.frequency,
       billing_day: p.billingDate.getDate(),
       fingerprint: p.fingerprint,
       sender_email: p.senderEmail,
@@ -98,7 +128,16 @@ async function savePendingSubscriptions(userId: string, parsed: ParsedSubscripti
       confidence: p.confidence,
       last_charged_at: p.billingDate.toISOString(),
     });
+
+    if (error) {
+      console.error(`Failed to save detected subscription ${p.serviceName}:`, error);
+      continue;
+    }
+
+    inserted.push(p);
   }
+
+  return inserted;
 }
 
 export async function processNewEmail(
