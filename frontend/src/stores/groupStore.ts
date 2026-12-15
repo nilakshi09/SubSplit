@@ -42,6 +42,18 @@ interface GroupState {
   removeMember: (groupId: string, userId: string) => Promise<void>;
 }
 
+// The API returns snake_case columns (member_count, invite_code, ...) — map to the camelCase fields the UI uses.
+function normalizeGroup(g: any): Group {
+  return {
+    ...g,
+    inviteCode: g.inviteCode ?? g.invite_code,
+    createdBy: g.createdBy ?? g.created_by,
+    createdAt: g.createdAt ?? g.created_at,
+    memberCount: g.memberCount ?? g.member_count,
+    subscriptionCount: g.subscriptionCount ?? g.subscription_count,
+  };
+}
+
 export const useGroupStore = create<GroupState>((set, get) => ({
   groups: [],
   currentGroup: null,
@@ -51,7 +63,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     set({ isLoading: true });
     try {
       const data = await api.get<{ groups: Group[] }>('/api/groups');
-      set({ groups: data.groups, isLoading: false });
+      set({ groups: data.groups.map(normalizeGroup), isLoading: false });
     } catch {
       set({ isLoading: false });
     }
@@ -62,7 +74,7 @@ export const useGroupStore = create<GroupState>((set, get) => ({
     try {
       const data = await api.get<{ group: Group; members: GroupMember[]; subscriptions: any[] }>(`/api/groups/${id}`);
       set({
-        currentGroup: { ...data.group, members: data.members, subscriptions: data.subscriptions },
+        currentGroup: { ...normalizeGroup(data.group), members: data.members, subscriptions: data.subscriptions },
         isLoading: false,
       });
     } catch {

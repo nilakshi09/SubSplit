@@ -1,12 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
 import { AppHeader } from '../components/layout/AppHeader';
 import { useAuth } from '../hooks/useAuth';
 import { api } from '../lib/api';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { CreditCard, Mail, User, Shield, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import {
+  CreditCard,
+  Mail,
+  User,
+  Shield,
+  Loader2,
+  CheckCircle2,
+  XCircle,
+  RefreshCw,
+  LogOut,
+  AtSign,
+  Smartphone,
+  Wallet,
+} from 'lucide-react';
 import { Avatar } from '../components/ui/Avatar';
 import { PageWrapper } from '../components/layout/PageWrapper';
+import { PageHeader, PrimaryButton } from '../components/ui/PageHeader';
 
 interface PaymentInfo {
   upi_id: string;
@@ -16,15 +30,85 @@ interface PaymentInfo {
 }
 
 const paymentMethods = [
-  { key: 'upi', label: 'UPI' },
-  { key: 'venmo', label: 'Venmo' },
-  { key: 'paypal', label: 'PayPal' },
+  { key: 'upi', label: 'UPI', icon: Smartphone },
+  { key: 'venmo', label: 'Venmo', icon: Wallet },
+  { key: 'paypal', label: 'PayPal', icon: AtSign },
 ] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.07, duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+};
+
+function Section({
+  index,
+  icon,
+  title,
+  description,
+  children,
+  tone = 'green',
+}: {
+  index: number;
+  icon: ReactNode;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  tone?: 'green' | 'red';
+}) {
+  return (
+    <motion.section
+      custom={index}
+      variants={fadeUp}
+      initial="hidden"
+      animate="visible"
+      className="group overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-300 hover:border-[#4ADE80]/30 hover:shadow-[0_14px_36px_-20px_rgba(16,24,40,0.22)]"
+    >
+      <header className="flex items-start gap-3 border-b border-[#EEF2F0] px-6 py-4">
+        <span
+          className={`mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${
+            tone === 'red' ? 'bg-red-50 text-red-500 ring-red-100' : 'bg-[#F0FDF4] text-[#16a34a] ring-[#BBF7D0]'
+          }`}
+        >
+          {icon}
+        </span>
+        <div>
+          <h2 className="text-[15px] font-semibold tracking-tight text-[#2D3748]">{title}</h2>
+          {description && <p className="mt-0.5 text-xs text-[#718096]">{description}</p>}
+        </div>
+      </header>
+      <div className="px-6 py-5">{children}</div>
+    </motion.section>
+  );
+}
+
+function Field({
+  label,
+  icon,
+  ...inputProps
+}: { label: string; icon: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-[#4A5568]">{label}</span>
+      <span className="group/field relative block">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A0AEC0] transition-colors group-focus-within/field:text-[#16a34a]">
+          {icon}
+        </span>
+        <input
+          {...inputProps}
+          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] py-2.5 pl-10 pr-4 text-sm text-[#2D3748] placeholder-[#A0AEC0] transition-all duration-200 hover:border-[#CBD5E0] focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_4px_rgba(74,222,128,0.12)] focus:outline-none"
+        />
+      </span>
+    </label>
+  );
+}
 
 export function SettingsPage() {
   const { user, logout } = useAuth();
 
-  // Payment info state
   const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>({
     upi_id: '',
     venmo_handle: '',
@@ -34,17 +118,16 @@ export function SettingsPage() {
   const [loadingPayment, setLoadingPayment] = useState(true);
   const [savingPayment, setSavingPayment] = useState(false);
 
-  // Load payment info on mount
   useEffect(() => {
     async function load() {
       try {
-        const data = await api.get<{ paymentInfo: PaymentInfo }>('/api/payments/user-payment-info');
+        const data = await api.get<{ paymentInfo: Record<string, string | null> | null }>('/api/payments/user-payment-info');
         if (data.paymentInfo) {
           setPaymentInfo({
             upi_id: data.paymentInfo.upi_id || '',
             venmo_handle: data.paymentInfo.venmo_handle || '',
             paypal_email: data.paymentInfo.paypal_email || '',
-            preferred_method: data.paymentInfo.preferred_method || 'upi',
+            preferred_method: data.paymentInfo.preferred_payment || 'upi',
           });
         }
       } catch {
@@ -59,7 +142,13 @@ export function SettingsPage() {
   const savePaymentInfo = async () => {
     setSavingPayment(true);
     try {
-      await api.put('/api/payments/user-payment-info', paymentInfo);
+      // The API expects camelCase keys
+      await api.put('/api/payments/user-payment-info', {
+        upiId: paymentInfo.upi_id.trim(),
+        venmoHandle: paymentInfo.venmo_handle.trim(),
+        paypalEmail: paymentInfo.paypal_email.trim(),
+        preferredPayment: paymentInfo.preferred_method,
+      });
       toast.success('Payment info saved!');
     } catch {
       toast.error('Failed to save payment info');
@@ -78,229 +167,171 @@ export function SettingsPage() {
     }
   };
 
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: { delay: i * 0.1, duration: 0.4, ease: "easeOut" as const },
-    }),
-  };
-
   return (
     <PageWrapper>
       <div className="min-h-screen app-bg">
         <AppHeader />
-        <main className="max-w-2xl mx-auto px-6 py-8 pb-20 md:pb-8">
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-2xl font-bold text-[#2D3748] mb-8"
-        >Settings</motion.h1>
+        <main className="mx-auto max-w-3xl px-6 pb-24 pt-8 md:pb-12">
+          <PageHeader title="Settings" subtitle="Manage your profile, payment details and connections." />
 
-        <div className="space-y-6">
-          {/* Profile Section */}
-          <motion.div
-            custom={0}
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
-            className="card-premium p-6 mb-6"
-          >
-            <div className="flex items-center gap-2 mb-5">
-              <User className="w-5 h-5 text-[#16a34a]" />
-              <h2 className="text-[#2D3748] font-semibold text-lg">Profile</h2>
-            </div>
-            <div className="flex items-center gap-4">
-              <motion.div whileHover={{ scale: 1.05, boxShadow: '0 0 0 4px rgba(74,222,128,0.2)' }} className="rounded-full">
-                <Avatar name={user?.name || 'User'} avatarUrl={user?.avatarUrl} size="lg" className="ring-2 ring-white/10" />
-              </motion.div>
-              <div>
-                <p className="text-[#2D3748] font-medium text-lg">{user?.name}</p>
-                <p className="text-[#718096] text-sm">{user?.email}</p>
-                <p className="text-[#718096] text-xs mt-1">Managed by Google account</p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Payment Methods Section */}
-          <motion.div
-            custom={1}
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
-            className="card-premium p-6 mb-6"
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <CreditCard className="w-5 h-5 text-[#16a34a]" />
-              <h2 className="text-[#2D3748] font-semibold text-lg">Payment Methods</h2>
-            </div>
-            <p className="text-[#718096] text-sm mb-5">
-              Add your payment info so group members can pay you easily
-            </p>
-
-            {loadingPayment ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 text-[#16a34a] animate-spin" />
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* UPI ID */}
-                <div>
-                  <label className="text-[#718096] text-xs font-medium uppercase tracking-wider mb-1.5 block">
-                    UPI ID
-                  </label>
-                  <input
-                    type="text"
-                    value={paymentInfo.upi_id}
-                    onChange={e => setPaymentInfo(prev => ({ ...prev, upi_id: e.target.value }))}
-                    placeholder="yourname@upi"
-                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
-                  />
-                </div>
-
-                {/* Venmo Handle */}
-                <div>
-                  <label className="text-[#718096] text-xs font-medium uppercase tracking-wider mb-1.5 block">
-                    Venmo Handle
-                  </label>
-                  <input
-                    type="text"
-                    value={paymentInfo.venmo_handle}
-                    onChange={e => setPaymentInfo(prev => ({ ...prev, venmo_handle: e.target.value }))}
-                    placeholder="@username"
-                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
-                  />
-                </div>
-
-                {/* PayPal Email */}
-                <div>
-                  <label className="text-[#718096] text-xs font-medium uppercase tracking-wider mb-1.5 block">
-                    PayPal Email
-                  </label>
-                  <input
-                    type="email"
-                    value={paymentInfo.paypal_email}
-                    onChange={e => setPaymentInfo(prev => ({ ...prev, paypal_email: e.target.value }))}
-                    placeholder="email@example.com"
-                    className="w-full bg-[#F7F9F7] border border-[#E2E8F0] rounded-xl px-4 py-3 text-[#2D3748] text-sm placeholder-gray-600 focus:outline-none focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
-                  />
-                </div>
-
-                {/* Preferred Method */}
-                <div>
-                  <label className="text-[#718096] text-xs font-medium uppercase tracking-wider mb-2 block">
-                    Preferred Method
-                  </label>
-                  <div className="flex gap-2">
-                    {paymentMethods.map(m => (
-                      <motion.button
-                        key={m.key}
-                        onClick={() => setPaymentInfo(prev => ({ ...prev, preferred_method: m.key }))}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all cursor-pointer ${
-                          paymentInfo.preferred_method === m.key
-                            ? 'bg-teal-500/15 text-[#16a34a] border border-[#4ADE80]/50'
-                            : 'bg-[#F7F7F5] text-[#718096] border border-[#E2E8F0] hover:border-white/20'
-                        }`}
-                      >
-                        {m.label}
-                      </motion.button>
-                    ))}
+          <div className="space-y-5">
+            {/* Profile — hero style card */}
+            <motion.section
+              custom={0}
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              className="group relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-300 hover:border-[#4ADE80]/30 hover:shadow-[0_14px_36px_-20px_rgba(16,24,40,0.22)]"
+            >
+              <div className="h-20 bg-gradient-to-r from-[#DCFCE7] via-[#F0FDF4] to-white" />
+              <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end sm:justify-between">
+                <div className="-mt-10 flex items-end gap-4">
+                  <div className="rounded-full p-1 bg-white shadow-md transition-transform duration-300 group-hover:scale-105">
+                    <Avatar name={user?.name || 'User'} avatarUrl={user?.avatarUrl} size="lg" />
+                  </div>
+                  <div className="pb-1">
+                    <p className="text-lg font-semibold tracking-tight text-[#2D3748]">{user?.name}</p>
+                    <p className="text-sm text-[#718096]">{user?.email}</p>
                   </div>
                 </div>
-
-                {/* Save Button */}
-                <motion.button
-                  onClick={savePaymentInfo}
-                  disabled={savingPayment}
-                  whileHover={{ scale: 1.02, boxShadow: '0 8px 25px rgba(74,222,128,0.3)' }}
-                  whileTap={{ scale: 0.97 }}
-                  className="w-full mt-2 bg-[#4ADE80] hover:bg-teal-400 disabled:opacity-50 text-[#2D3748] font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {savingPayment && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Save Payment Info
-                </motion.button>
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#F7F9F7] px-3 py-1 text-xs font-medium text-[#4A5568] ring-1 ring-[#E2E8F0]">
+                  <User className="h-3.5 w-3.5 text-[#16a34a]" />
+                  Managed by Google account
+                </span>
               </div>
-            )}
-          </motion.div>
+            </motion.section>
 
-          {/* Gmail Connection Section */}
-          <motion.div
-            custom={2}
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
-            className="card-premium p-6 mb-6"
-          >
-            <div className="flex items-center gap-2 mb-5">
-              <Mail className="w-5 h-5 text-[#16a34a]" />
-              <h2 className="text-[#2D3748] font-semibold text-lg">Gmail Connection</h2>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                {user?.gmailConnected ? (
-                  <>
-                    <CheckCircle className="w-4 h-4 text-green-400" />
-                    <span className="text-green-400 text-sm font-medium">Connected</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-4 h-4 text-red-400" />
-                    <span className="text-red-400 text-sm font-medium">Not connected</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => api.auth.googleLogin()}
-                className="px-4 py-2 bg-[#F7F7F5] text-[#718096] hover:text-[#2D3748] text-sm font-medium rounded-lg border border-[#E2E8F0] hover:border-white/20 transition-all cursor-pointer"
-              >
-                Reconnect Gmail
-              </button>
-              {user?.gmailConnected && (
-                <button
-                  onClick={revokeGmail}
-                  className="px-4 py-2 bg-red-500/10 text-red-400 hover:text-red-300 text-sm font-medium rounded-lg border border-red-500/20 hover:border-red-500/30 transition-all cursor-pointer"
-                >
-                  Revoke Access
-                </button>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Account Section */}
-          <motion.div
-            custom={3}
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ boxShadow: '0 0 0 1px rgba(74,222,128,0.2), 0 8px 25px rgba(0,0,0,0.05)' }}
-            className="card-premium p-6 mb-6"
-          >
-            <div className="flex items-center gap-2 mb-5">
-              <Shield className="w-5 h-5 text-[#16a34a]" />
-              <h2 className="text-[#2D3748] font-semibold text-lg">Account</h2>
-            </div>
-
-            <motion.button
-              onClick={logout}
-              whileHover={{ scale: 1.02, boxShadow: '0 4px 15px rgba(239,68,68,0.15)' }}
-              whileTap={{ scale: 0.97 }}
-              className="px-4 py-2.5 bg-red-500/10 text-red-400 hover:text-red-300 text-sm font-semibold rounded-lg border border-red-500/20 hover:border-red-500/30 transition-all cursor-pointer"
+            {/* Payment Methods */}
+            <Section
+              index={1}
+              icon={<CreditCard className="h-4 w-4" />}
+              title="Payment Methods"
+              description="Add your payment info so group members can pay you easily."
             >
-              Sign Out
-            </motion.button>
-          </motion.div>
-        </div>
+              {loadingPayment ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-[#16a34a]" />
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field
+                      label="UPI ID"
+                      icon={<Smartphone className="h-4 w-4" />}
+                      type="text"
+                      value={paymentInfo.upi_id}
+                      onChange={(e) => setPaymentInfo((prev) => ({ ...prev, upi_id: e.target.value }))}
+                      placeholder="yourname@upi"
+                    />
+                    <Field
+                      label="Venmo handle"
+                      icon={<Wallet className="h-4 w-4" />}
+                      type="text"
+                      value={paymentInfo.venmo_handle}
+                      onChange={(e) => setPaymentInfo((prev) => ({ ...prev, venmo_handle: e.target.value }))}
+                      placeholder="@username"
+                    />
+                  </div>
+                  <Field
+                    label="PayPal email"
+                    icon={<AtSign className="h-4 w-4" />}
+                    type="email"
+                    value={paymentInfo.paypal_email}
+                    onChange={(e) => setPaymentInfo((prev) => ({ ...prev, paypal_email: e.target.value }))}
+                    placeholder="email@example.com"
+                  />
+
+                  <div>
+                    <span className="mb-2 block text-xs font-medium text-[#4A5568]">Preferred method</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {paymentMethods.map((m) => {
+                        const selected = paymentInfo.preferred_method === m.key;
+                        return (
+                          <button
+                            key={m.key}
+                            type="button"
+                            onClick={() => setPaymentInfo((prev) => ({ ...prev, preferred_method: m.key }))}
+                            className={`relative flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                              selected
+                                ? 'border-[#4ADE80] bg-[#F0FDF4] text-[#16a34a] shadow-[0_0_0_4px_rgba(74,222,128,0.12)]'
+                                : 'border-[#E2E8F0] bg-white text-[#718096] hover:-translate-y-0.5 hover:border-[#CBD5E0] hover:text-[#2D3748] hover:shadow-sm'
+                            }`}
+                          >
+                            <m.icon className="h-4 w-4" />
+                            {m.label}
+                            {selected && <CheckCircle2 className="absolute right-2 top-2 h-3.5 w-3.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end border-t border-[#EEF2F0] pt-4">
+                    <PrimaryButton
+                      onClick={savePaymentInfo}
+                      disabled={savingPayment}
+                      icon={savingPayment ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined}
+                      label={savingPayment ? 'Saving…' : 'Save payment info'}
+                    />
+                  </div>
+                </div>
+              )}
+            </Section>
+
+            {/* Gmail Connection */}
+            <Section
+              index={2}
+              icon={<Mail className="h-4 w-4" />}
+              title="Gmail Connection"
+              description="SubSplit reads billing emails to detect subscriptions and charges."
+            >
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                {user?.gmailConnected ? (
+                  <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#F0FDF4] px-3 py-1.5 text-sm font-medium text-[#16a34a] ring-1 ring-[#BBF7D0]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ADE80] opacity-60" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22c55e]" />
+                    </span>
+                    Connected
+                  </span>
+                ) : (
+                  <span className="inline-flex w-fit items-center gap-2 rounded-full bg-red-50 px-3 py-1.5 text-sm font-medium text-red-500 ring-1 ring-red-100">
+                    <XCircle className="h-4 w-4" />
+                    Not connected
+                  </span>
+                )}
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => api.auth.googleLogin()}
+                    className="group/btn inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#4A5568] transition-all hover:-translate-y-0.5 hover:border-[#4ADE80]/50 hover:text-[#16a34a] hover:shadow-sm"
+                  >
+                    <RefreshCw className="h-4 w-4 transition-transform duration-500 group-hover/btn:rotate-180" />
+                    {user?.gmailConnected ? 'Reconnect' : 'Connect Gmail'}
+                  </button>
+                  {user?.gmailConnected && (
+                    <button
+                      onClick={revokeGmail}
+                      className="inline-flex items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-2 text-sm font-medium text-red-500 transition-all hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-100 hover:shadow-sm"
+                    >
+                      Revoke access
+                    </button>
+                  )}
+                </div>
+              </div>
+            </Section>
+
+            {/* Account */}
+            <Section index={3} icon={<Shield className="h-4 w-4" />} title="Account" description="Sign out of SubSplit on this device." tone="red">
+              <button
+                onClick={logout}
+                className="group/btn inline-flex items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-500 transition-all hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-100 hover:shadow-[0_8px_20px_-10px_rgba(239,68,68,0.45)]"
+              >
+                <LogOut className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                Sign out
+              </button>
+            </Section>
+          </div>
         </main>
       </div>
     </PageWrapper>

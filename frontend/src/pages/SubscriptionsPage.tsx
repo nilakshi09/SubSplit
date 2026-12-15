@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, CreditCard } from 'lucide-react';
+import { Plus, CreditCard, TrendingUp, CalendarRange, Clock } from 'lucide-react';
 import { useSubscriptions } from '../hooks/useSubscriptions';
 import { SubscriptionCard } from '../components/subscriptions/SubscriptionCard';
 import { SubscriptionDetail } from '../components/subscriptions/SubscriptionDetail';
 import { AddSubscriptionForm } from '../components/subscriptions/AddSubscriptionForm';
-import { EmptyState } from '../components/ui/EmptyState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { AppHeader } from '../components/layout/AppHeader';
 import { PageWrapper } from '../components/layout/PageWrapper';
+import { PageHeader, PrimaryButton } from '../components/ui/PageHeader';
+import { formatMoney, toMonthly } from '../lib/currency';
 
 type FilterTab = 'all' | 'active' | 'pending' | 'archived';
 
@@ -26,25 +27,28 @@ const EMPTY_MESSAGES: Record<FilterTab, { title: string; description: string }> 
   archived: { title: 'No archived subscriptions', description: 'Cancelled or archived subscriptions will appear here.' },
 };
 
-function getCurrencySymbol(currency: string): string {
-  switch (currency) {
-    case 'INR': return '₹';
-    case 'USD': return '$';
-    case 'EUR': return '€';
-    case 'GBP': return '£';
-    default: return currency;
-  }
-}
-
-// Stagger variants — EXACT same as showcase grid
 const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  hidden: {},
+  show: { transition: { staggerChildren: 0.05 } },
 };
 const staggerItem = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const } },
 };
+
+function SummaryTile({ icon, label, value, accent }: { icon: ReactNode; label: string; value: ReactNode; accent?: boolean }) {
+  return (
+    <div className="group flex items-center gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#4ADE80]/40 hover:shadow-[0_14px_32px_-18px_rgba(34,197,94,0.35)]">
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#16a34a] ring-1 ring-[#BBF7D0] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-[#718096]">{label}</p>
+        <p className={`text-xl font-bold tracking-tight tabular-nums ${accent ? 'text-[#16a34a]' : 'text-[#2D3748]'}`}>{value}</p>
+      </div>
+    </div>
+  );
+}
 
 export function SubscriptionsPage() {
   const { subscriptions, isLoading: loading, fetchSubscriptions } = useSubscriptions();
@@ -56,8 +60,8 @@ export function SubscriptionsPage() {
     fetchSubscriptions();
   }, []);
 
-  const filteredSubscriptions = subscriptions.filter((sub: any) => {
-    switch (activeFilter) {
+  const matchesFilter = (sub: any, filter: FilterTab) => {
+    switch (filter) {
       case 'active':
         return sub.status === 'active';
       case 'pending':
@@ -67,10 +71,16 @@ export function SubscriptionsPage() {
       default:
         return true;
     }
-  });
+  };
+
+  const filteredSubscriptions = subscriptions.filter((sub: any) => matchesFilter(sub, activeFilter));
 
   const activeSubscriptions = subscriptions.filter((sub: any) => sub.status === 'active');
-  const totalMonthlySpend = activeSubscriptions.reduce((sum: number, sub: any) => sum + sub.amount, 0);
+  const pendingCount = subscriptions.filter((sub: any) => sub.status === 'pending').length;
+  const totalMonthlySpend = activeSubscriptions.reduce(
+    (sum: number, sub: any) => sum + toMonthly(Number(sub.amount), sub.frequency),
+    0
+  );
   const primaryCurrency = activeSubscriptions.length > 0 ? activeSubscriptions[0].currency : 'INR';
 
   return (
@@ -78,142 +88,151 @@ export function SubscriptionsPage() {
       <div className="min-h-screen app-bg">
         <AppHeader />
 
-        <main className="max-w-6xl mx-auto px-6 py-8 pb-20 md:pb-8">
-        {/* Header row */}
-        <div className="flex items-center justify-between mb-8">
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="text-2xl font-bold text-[#2D3748]"
-          >My Subscriptions</motion.h1>
-          {/* "Add Subscription" button — same gradient as "Sign Up Free" */}
-          <motion.button
-            onClick={() => setShowAddForm(true)}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className="group inline-flex items-center gap-2 bg-gradient-to-r from-[#4ADE80] via-[#22c55e] to-[#4ADE80] bg-[length:200%_auto] hover:bg-[position:100%_0] text-white font-semibold px-6 py-2.5 rounded-full shadow-lg shadow-[#4ADE80]/25 hover:shadow-[0_8px_30px_rgba(74,222,128,0.4)] transition-all duration-500 btn-shimmer"
-          >
-            <Plus size={16} />
-            Add Subscription
-          </motion.button>
-        </div>
-
-        {/* Filter tabs — animated sliding background */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-1 inline-flex gap-1 mb-6">
-          {FILTER_TABS.map((tab) => (
-            <motion.button
-              key={tab.key}
-              onClick={() => setActiveFilter(tab.key)}
-              whileHover={{ scale: activeFilter === tab.key ? 1 : 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer relative ${
-                activeFilter === tab.key
-                  ? 'text-white'
-                  : 'text-[#718096] hover:text-[#2D3748]'
-              }`}
-            >
-              {activeFilter === tab.key && (
-                <motion.div
-                  layoutId="filter-tab-bg"
-                  className="absolute inset-0 bg-[#4ADE80] rounded-lg z-0"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10">{tab.label}</span>
-            </motion.button>
-          ))}
-        </div>
-
-        {/* Summary bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="bg-gradient-to-r from-[#F0FDF4] to-white rounded-2xl p-5 border border-[#BBF7D0] mb-6 flex items-center gap-6"
-        >
-          <div>
-            <p className="text-[#718096] text-xs">Total Monthly Spend</p>
-            <p className="text-xl font-bold gradient-text">
-              {getCurrencySymbol(primaryCurrency)}{totalMonthlySpend.toFixed(2)}
-            </p>
-          </div>
-          <div className="w-px h-8 bg-[#F1F5F4]" />
-          <div>
-            <p className="text-[#718096] text-xs">Active</p>
-            <p className="text-xl font-bold text-[#2D3748]">{activeSubscriptions.length}</p>
-          </div>
-        </motion.div>
-
-        {/* Content */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(6)].map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-xl" />
-            ))}
-          </div>
-        ) : filteredSubscriptions.length === 0 ? (
-          <EmptyState
-            icon={<CreditCard className="w-10 h-10" />}
-            title={EMPTY_MESSAGES[activeFilter].title}
-            description={EMPTY_MESSAGES[activeFilter].description}
+        <main className="mx-auto max-w-6xl px-6 pb-24 pt-8 md:pb-12">
+          <PageHeader
+            title="My Subscriptions"
+            subtitle="Everything you pay for, in one place."
+            action={{ label: 'Add Subscription', icon: <Plus className="h-4 w-4" />, onClick: () => setShowAddForm(true) }}
           />
-        ) : (
+
+          {/* Summary tiles */}
           <motion.div
             variants={staggerContainer}
             initial="hidden"
             animate="show"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+            className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {filteredSubscriptions.map((sub: any) => (
-              <motion.div
-                key={sub.id}
-                variants={staggerItem}
-                whileHover={{ y: -6, scale: 1.01, boxShadow: '0 20px 40px rgba(0,0,0,0.08)' }}
-                whileTap={{ scale: 0.99 }}
-                onClick={() => setSelectedSubscription(sub)}
-                className="cursor-pointer"
-              >
-                <SubscriptionCard
-                  subscription={sub}
-                  mode={sub.status === 'pending' ? 'pending' : 'active'}
-                />
-              </motion.div>
-            ))}
+            <motion.div variants={staggerItem}>
+              <SummaryTile icon={<TrendingUp className="h-5 w-5" />} label="Monthly spend" value={formatMoney(totalMonthlySpend, primaryCurrency, 2)} accent />
+            </motion.div>
+            <motion.div variants={staggerItem}>
+              <SummaryTile icon={<CalendarRange className="h-5 w-5" />} label="Yearly estimate" value={formatMoney(totalMonthlySpend * 12, primaryCurrency)} />
+            </motion.div>
+            <motion.div variants={staggerItem}>
+              <SummaryTile icon={<CreditCard className="h-5 w-5" />} label="Active" value={activeSubscriptions.length} />
+            </motion.div>
+            <motion.div variants={staggerItem}>
+              <SummaryTile icon={<Clock className="h-5 w-5" />} label="Pending review" value={pendingCount} />
+            </motion.div>
           </motion.div>
-        )}
-      </main>
 
-      {/* Detail slide-over */}
-      <AnimatePresence>
-        {selectedSubscription && (
-          <SubscriptionDetail
-            subscription={{
-              ...selectedSubscription,
-              group_id: selectedSubscription.group_id ?? null,
-              billing_day: selectedSubscription.billing_day ?? null,
-            }}
-            onClose={() => setSelectedSubscription(null)}
-            onRefresh={() => {
-              fetchSubscriptions();
-              setSelectedSubscription(null);
-            }}
-          />
-        )}
-      </AnimatePresence>
+          {/* Filter tabs */}
+          <div className="mb-6 inline-flex gap-1 rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            {FILTER_TABS.map((tab) => {
+              const active = activeFilter === tab.key;
+              const count = subscriptions.filter((s: any) => matchesFilter(s, tab.key)).length;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveFilter(tab.key)}
+                  className={`relative flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                    active ? 'text-white' : 'text-[#718096] hover:bg-[#F7F9F7] hover:text-[#2D3748]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="filter-tab-bg"
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#4ADE80] to-[#22c55e] shadow-sm shadow-[#4ADE80]/30"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative">{tab.label}</span>
+                  <span
+                    className={`relative rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${
+                      active ? 'bg-white/25 text-white' : 'bg-[#F1F5F4] text-[#718096]'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Add form modal */}
-      <AnimatePresence>
-        {showAddForm && (
-          <AddSubscriptionForm
-            onClose={() => setShowAddForm(false)}
-            onSuccess={() => {
-              setShowAddForm(false);
-              fetchSubscriptions();
-            }}
-          />
-        )}
-      </AnimatePresence>
+          {/* Content */}
+          {loading && subscriptions.length === 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-12 w-12 rounded-2xl" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                    <Skeleton className="h-5 w-16" />
+                  </div>
+                  <Skeleton className="mt-5 h-6 w-36 rounded-full" />
+                </div>
+              ))}
+            </div>
+          ) : filteredSubscriptions.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-center rounded-2xl border border-dashed border-[#CBD5E0] bg-white/70 px-6 py-16 text-center"
+            >
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0FDF4] text-[#16a34a] ring-1 ring-[#BBF7D0]">
+                <CreditCard className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#2D3748]">{EMPTY_MESSAGES[activeFilter].title}</h3>
+              <p className="mb-6 mt-1 max-w-sm text-sm text-[#718096]">{EMPTY_MESSAGES[activeFilter].description}</p>
+              {activeFilter === 'all' && (
+                <PrimaryButton label="Add subscription" icon={<Plus className="h-4 w-4" />} onClick={() => setShowAddForm(true)} />
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={activeFilter}
+              variants={staggerContainer}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {filteredSubscriptions.map((sub: any) => (
+                <motion.div
+                  key={sub.id}
+                  variants={staggerItem}
+                  onClick={() => setSelectedSubscription(sub)}
+                  className="cursor-pointer"
+                >
+                  <SubscriptionCard subscription={sub} mode={sub.status === 'pending' ? 'pending' : 'active'} />
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </main>
+
+        {/* Detail slide-over */}
+        <AnimatePresence>
+          {selectedSubscription && (
+            <SubscriptionDetail
+              subscription={{
+                ...selectedSubscription,
+                group_id: selectedSubscription.group_id ?? null,
+                billing_day: selectedSubscription.billing_day ?? null,
+              }}
+              onClose={() => setSelectedSubscription(null)}
+              onRefresh={() => {
+                fetchSubscriptions();
+                setSelectedSubscription(null);
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Add form modal */}
+        <AnimatePresence>
+          {showAddForm && (
+            <AddSubscriptionForm
+              onClose={() => setShowAddForm(false)}
+              onSuccess={() => {
+                setShowAddForm(false);
+                fetchSubscriptions();
+              }}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </PageWrapper>
   );
