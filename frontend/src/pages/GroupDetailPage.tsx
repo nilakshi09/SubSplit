@@ -23,6 +23,10 @@ import { SimulateChargeButton } from '../components/subscriptions/SimulateCharge
 import { Skeleton } from '../components/ui/Skeleton';
 import { AppHeader } from '../components/layout/AppHeader';
 import { PageWrapper } from '../components/layout/PageWrapper';
+import { Panel } from '../components/ui/Panel';
+import { PrimaryButton } from '../components/ui/PageHeader';
+import { getServiceLogo } from '../components/subscriptions/SubscriptionCard';
+import { formatMoney, toMonthly } from '../lib/currency';
 import toast from 'react-hot-toast';
 
 type TabKey = 'overview' | 'subscriptions' | 'balances' | 'history';
@@ -102,7 +106,7 @@ export function GroupDetailPage() {
   if (isLoading && !currentGroup) {
     return (
       <PageWrapper>
-        <div className="min-h-screen bg-[#F7F7F5]">
+        <div className="min-h-screen app-bg">
           <AppHeader />
           <main className="max-w-6xl mx-auto px-6 py-8 pb-20 md:pb-8">
           <div className="flex items-center gap-4 mb-8">
@@ -129,7 +133,7 @@ export function GroupDetailPage() {
   if (!currentGroup) {
     return (
       <PageWrapper>
-        <div className="min-h-screen bg-[#F7F7F5]">
+        <div className="min-h-screen app-bg">
           <AppHeader />
           <div className="flex items-center justify-center pb-20 md:pb-8" style={{ minHeight: 'calc(100vh - 73px)' }}>
           <div className="text-center">
@@ -150,7 +154,7 @@ export function GroupDetailPage() {
   // Calculate group stats
   const totalMonthly = (currentGroup.subscriptions || [])
     .filter((s: any) => s.status === 'active' || !s.status)
-    .reduce((sum: number, s: any) => sum + (s.amount || 0), 0);
+    .reduce((sum: number, s: any) => sum + toMonthly(Number(s.amount || 0), s.frequency), 0);
   const memberCount = currentGroup.members?.length ?? 0;
   const subscriptionCount = currentGroup.subscriptions?.length ?? 0;
 
@@ -158,29 +162,35 @@ export function GroupDetailPage() {
   const renderSubscriptionList = () => (
     <>
       {currentGroup.subscriptions?.length > 0 ? (
-        <div className="divide-y divide-white/5">
-          {currentGroup.subscriptions.map((sub: any) => (
-            <div key={sub.id} className="hover:bg-white/[0.02] transition-colors">
-              <div className="px-5 py-3 flex items-center gap-3">
-                <span className="text-2xl flex-shrink-0">
-                  {sub.service_icon || '💳'}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[#2D3748] text-sm font-medium truncate">
-                    {sub.service_name || sub.name}
-                  </p>
-                  {sub.split_type && (
-                    <p className="text-[#718096] text-xs">
-                      Split: {sub.split_type === 'equal' ? 'Equal' : 'Custom'}
-                    </p>
+        <div className="divide-y divide-[#EEF2F0]">
+          {currentGroup.subscriptions.map((sub: any) => {
+            const name = sub.service_name || sub.name || 'Subscription';
+            const logo = getServiceLogo(name);
+            return (
+            <div key={sub.id} className="group relative transition-colors duration-200 hover:bg-[#F7FBF8]">
+              <span className="absolute inset-y-2 left-0 w-[3px] scale-y-0 rounded-r-full bg-[#4ADE80] transition-transform duration-200 group-hover:scale-y-100" />
+              <div className="px-5 pt-3.5 pb-2 flex items-center gap-3.5">
+                <div
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm transition-transform duration-200 group-hover:scale-105"
+                  style={{ background: logo.bg }}
+                >
+                  {logo.svg ? (
+                    <div className="h-5 w-5" dangerouslySetInnerHTML={{ __html: logo.svg }} />
+                  ) : (
+                    <span className="text-sm font-bold text-white">{name.charAt(0).toUpperCase()}</span>
                   )}
                 </div>
-                <span className="text-[#16a34a] font-bold text-sm flex-shrink-0">
-                  {sub.currency === 'INR' ? '₹' : sub.currency === 'USD' ? '$' : sub.currency + ' '}
-                  {sub.amount?.toLocaleString?.(undefined, { minimumFractionDigits: 2 }) ?? '—'}
+                <div className="flex-1 min-w-0">
+                  <p className="text-[#2D3748] text-sm font-semibold truncate">{name}</p>
+                  <p className="text-[#718096] text-xs">
+                    {sub.split_type ? `Split: ${sub.split_type === 'equal' ? 'Equal' : 'Custom'}` : 'Shared subscription'}
+                  </p>
+                </div>
+                <span className="text-[#2D3748] font-bold text-sm flex-shrink-0 tabular-nums">
+                  {sub.amount != null ? formatMoney(Number(sub.amount), sub.currency || 'INR', 2) : '—'}
                 </span>
               </div>
-              <div className="px-5 pb-2 pl-14">
+              <div className="px-5 pb-3 pl-[74px]">
                 <SimulateChargeButton
                   subscriptionId={sub.id}
                   groupId={sub.group_id || id || null}
@@ -193,12 +203,15 @@ export function GroupDetailPage() {
                 />
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-          <CreditCard className="w-10 h-10 text-[#718096] mb-3" />
-          <p className="text-[#718096] text-sm font-medium mb-1">No subscriptions assigned yet</p>
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0FDF4] text-[#16a34a] ring-1 ring-[#BBF7D0]">
+            <CreditCard className="h-5 w-5" />
+          </div>
+          <p className="text-[#2D3748] text-sm font-semibold mb-1">No subscriptions assigned yet</p>
           <p className="text-[#718096] text-xs">
             Assign subscriptions to this group to start splitting costs
           </p>
@@ -215,7 +228,7 @@ export function GroupDetailPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
-        className="bg-white rounded-xl border border-[#E2E8F0] p-5"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
       >
         <h3 className="text-[#2D3748] font-semibold text-sm mb-4">Group Settings</h3>
 
@@ -232,7 +245,7 @@ export function GroupDetailPage() {
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="flex items-center gap-1.5 bg-red-500 hover:bg-red-400 text-[#2D3748] text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1.5 bg-red-500 hover:bg-red-400 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                 {isDeleting ? 'Deleting…' : 'Yes, Delete'}
@@ -248,7 +261,7 @@ export function GroupDetailPage() {
         ) : (
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/15 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-red-500 border border-red-100 bg-red-50 hover:bg-red-100 hover:border-red-200 transition-all cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             Delete Group
@@ -258,216 +271,176 @@ export function GroupDetailPage() {
     );
   };
 
+  const stats = [
+    { icon: CreditCard, label: 'Monthly spend', value: formatMoney(totalMonthly, 'INR') },
+    { icon: Users, label: 'Members', value: memberCount },
+    { icon: Hash, label: 'Subscriptions', value: subscriptionCount },
+  ];
+
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-[#F7F7F5]">
+      <div className="min-h-screen app-bg">
         <AppHeader />
 
-      {/* Group Action Bar */}
-      <div className="max-w-6xl mx-auto px-6 pt-6 flex items-center justify-between">
-        <button
-          onClick={() => navigate('/groups')}
-          className="flex items-center gap-2 text-[#718096] hover:text-[#2D3748] transition-colors cursor-pointer text-sm font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Groups
-        </button>
-        <div className="flex items-center gap-2">
+        <main className="mx-auto max-w-6xl px-6 pb-24 pt-6 md:pb-12">
+          {/* Back link */}
           <button
-            onClick={() => setShowInvite(true)}
-            className="flex items-center gap-1.5 bg-[#4ADE80] hover:bg-teal-400 text-[#2D3748] text-sm font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+            onClick={() => navigate('/groups')}
+            className="group mb-5 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 -ml-2 text-sm font-medium text-[#718096] transition-colors hover:bg-white hover:text-[#2D3748]"
           >
-            <UserPlus className="w-4 h-4" />
-            Invite
+            <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+            All groups
           </button>
-          {!isAdmin && (
-            <button
-              onClick={handleLeave}
-              disabled={isLeaving}
-              className="flex items-center gap-1.5 text-[#718096] hover:text-red-400 text-sm font-medium px-3 py-1.5 rounded-lg bg-[#F7F7F5] hover:bg-red-500/10 transition-colors cursor-pointer disabled:opacity-50"
-            >
-              {isLeaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-              Leave
-            </button>
-          )}
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-6 py-8 pb-20 md:pb-8">
-        {/* Group header */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-start gap-4 mb-6"
-        >
-          <div className="w-16 h-16 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center text-4xl flex-shrink-0">
-            {currentGroup.emoji}
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-[#2D3748] mb-1">{currentGroup.name}</h1>
-            {currentGroup.description && (
-              <p className="text-[#718096] text-sm mb-2">{currentGroup.description}</p>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Stats Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="bg-white rounded-xl p-4 border border-[#E2E8F0] flex items-center gap-6 mb-6 flex-wrap"
-        >
-          <div className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-[#16a34a]" />
-            <div>
-              <p className="text-xs text-[#718096]">Monthly Spend</p>
-              <p className="text-sm font-semibold text-[#2D3748]">
-                ₹{totalMonthly.toLocaleString(undefined, { minimumFractionDigits: 0 })}
-              </p>
+          {/* Group hero */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mb-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-[#DCFCE7] via-[#F0FDF4] to-white" />
+            <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-4xl shadow-md ring-1 ring-[#E2E8F0] transition-transform duration-300 hover:-rotate-6 hover:scale-105">
+                  {currentGroup.emoji}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h1 className="truncate text-2xl font-bold tracking-tight text-[#2D3748]">{currentGroup.name}</h1>
+                    {isAdmin && (
+                      <span className="rounded-full bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-semibold text-[#16a34a] ring-1 ring-[#BBF7D0]">
+                        Admin
+                      </span>
+                    )}
+                  </div>
+                  {currentGroup.description && (
+                    <p className="mt-0.5 line-clamp-1 text-sm text-[#718096]">{currentGroup.description}</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-shrink-0 items-center gap-2">
+                <PrimaryButton label="Invite" icon={<UserPlus className="h-4 w-4" />} onClick={() => setShowInvite(true)} />
+                {!isAdmin && (
+                  <button
+                    onClick={handleLeave}
+                    disabled={isLeaving}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-medium text-[#718096] transition-all hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
+                  >
+                    {isLeaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+                    Leave
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="w-px h-8 bg-[#F1F5F4]" />
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#16a34a]" />
-            <div>
-              <p className="text-xs text-[#718096]">Members</p>
-              <p className="text-sm font-semibold text-[#2D3748]">{memberCount}</p>
-            </div>
-          </div>
-          <div className="w-px h-8 bg-[#F1F5F4]" />
-          <div className="flex items-center gap-2">
-            <Hash className="w-4 h-4 text-[#16a34a]" />
-            <div>
-              <p className="text-xs text-[#718096]">Subscriptions</p>
-              <p className="text-sm font-semibold text-[#2D3748]">{subscriptionCount}</p>
-            </div>
-          </div>
-        </motion.div>
 
-        {/* Tabs */}
-        <div className="flex gap-2 mb-6 overflow-x-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === tab.key
-                  ? 'bg-teal-500/15 text-[#16a34a] border border-[#4ADE80]/50'
-                  : 'bg-[#F7F7F5] text-[#718096] border border-[#E2E8F0] hover:border-white/20'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+            {/* Stats strip */}
+            <div className="relative grid grid-cols-3 divide-x divide-[#EEF2F0] border-t border-[#EEF2F0]">
+              {stats.map((s) => (
+                <div key={s.label} className="group flex items-center gap-3 px-6 py-4 transition-colors hover:bg-[#F7FBF8]">
+                  <span className="hidden h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#16a34a] ring-1 ring-[#BBF7D0] transition-transform duration-300 group-hover:scale-110 sm:flex">
+                    <s.icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs text-[#718096]">{s.label}</p>
+                    <p className="text-lg font-bold tracking-tight text-[#2D3748] tabular-nums">{s.value}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
 
-        {/* Tab Content */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Left: Subscriptions */}
-            <div className="lg:col-span-2">
+          {/* Tabs */}
+          <div className="mb-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            {TABS.map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`relative whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+                    active ? 'text-white' : 'text-[#718096] hover:bg-[#F7F9F7] hover:text-[#2D3748]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="group-tab-bg"
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#4ADE80] to-[#22c55e] shadow-sm shadow-[#4ADE80]/30"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tab Content */}
+          {activeTab === 'overview' && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden"
+                className="lg:col-span-2"
               >
-                <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-                  <h3 className="text-[#2D3748] font-semibold text-sm flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-[#16a34a]" />
-                    Subscriptions
-                  </h3>
-                </div>
+                <Panel title="Subscriptions" icon={<CreditCard className="h-4 w-4" />} count={subscriptionCount}>
+                  {renderSubscriptionList()}
+                </Panel>
+              </motion.div>
+
+              <div className="space-y-6">
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                  <MemberList
+                    members={currentGroup.members || []}
+                    currentUserId={user?.id || ''}
+                    isAdmin={isAdmin}
+                    groupId={currentGroup.id}
+                    groupName={currentGroup.name}
+                    inviteCode={currentGroup.inviteCode}
+                    onRemove={handleRemoveMember}
+                  />
+                </motion.div>
+
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+                  <GroupBalanceSection groupId={currentGroup.id} currentUserId={user?.id || ''} />
+                </motion.div>
+
+                {renderAdminSettings()}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'subscriptions' && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <Panel title="All Subscriptions" icon={<CreditCard className="h-4 w-4" />} count={subscriptionCount}>
                 {renderSubscriptionList()}
-              </motion.div>
-            </div>
+              </Panel>
+            </motion.div>
+          )}
 
-            {/* Right: Members + Balances + Admin Settings */}
-            <div className="space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <MemberList
-                  members={currentGroup.members || []}
-                  currentUserId={user?.id || ''}
-                  isAdmin={isAdmin}
-                  groupId={currentGroup.id}
-                  groupName={currentGroup.name}
-                  inviteCode={currentGroup.inviteCode}
-                  onRemove={handleRemoveMember}
-                />
-              </motion.div>
+          {activeTab === 'balances' && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <GroupBalanceSection groupId={currentGroup.id} currentUserId={user?.id || ''} />
+            </motion.div>
+          )}
 
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.25 }}
-              >
-                <GroupBalanceSection
-                  groupId={currentGroup.id}
-                  currentUserId={user?.id || ''}
-                />
-              </motion.div>
+          {activeTab === 'history' && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <SettlementHistory groupId={currentGroup.id} currentUserId={user?.id || ''} />
+            </motion.div>
+          )}
+        </main>
 
-              {renderAdminSettings()}
-            </div>
-          </div>
+        {/* Invite Modal */}
+        {showInvite && (
+          <InviteModal
+            groupId={currentGroup.id}
+            groupName={currentGroup.name}
+            inviteCode={currentGroup.inviteCode}
+            onClose={() => setShowInvite(false)}
+          />
         )}
-
-        {activeTab === 'subscriptions' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden"
-          >
-            <div className="px-5 py-4 border-b border-[#E2E8F0]">
-              <h3 className="text-[#2D3748] font-semibold text-sm flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#16a34a]" />
-                All Subscriptions
-              </h3>
-            </div>
-            {renderSubscriptionList()}
-          </motion.div>
-        )}
-
-        {activeTab === 'balances' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <GroupBalanceSection
-              groupId={currentGroup.id}
-              currentUserId={user?.id || ''}
-            />
-          </motion.div>
-        )}
-
-        {activeTab === 'history' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <SettlementHistory
-              groupId={currentGroup.id}
-              currentUserId={user?.id || ''}
-            />
-          </motion.div>
-        )}
-      </main>
-
-      {/* Invite Modal */}
-      {showInvite && (
-        <InviteModal
-          groupId={currentGroup.id}
-          groupName={currentGroup.name}
-          inviteCode={currentGroup.inviteCode}
-          onClose={() => setShowInvite(false)}
-        />
-      )}
       </div>
     </PageWrapper>
   );
