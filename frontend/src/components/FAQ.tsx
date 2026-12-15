@@ -1,58 +1,48 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
-import FadeInOnScroll from './FadeInOnScroll';
+import { Plus } from 'lucide-react';
+import SectionHeading from './SectionHeading';
 import { FAQ_ITEMS } from '../data/constants';
 
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="bg-bg py-24 px-6 relative overflow-hidden">
-      <div className="max-w-2xl mx-auto">
-        <FadeInOnScroll className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-3 heading-hover">
-            Questions people actually ask
-          </h2>
-        </FadeInOnScroll>
+    <section id="faq" className="relative scroll-mt-16 overflow-hidden bg-bg px-6 py-28">
+      <div className="mx-auto max-w-3xl">
+        <SectionHeading eyebrow="FAQ" title="Questions people actually ask" />
 
-        <motion.div
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
-          }}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: '-50px' }}
-          className="space-y-3"
-        >
+        <div className="space-y-3">
           {FAQ_ITEMS.map((item, i) => {
             const isOpen = openIndex === i;
             return (
               <motion.div
                 key={i}
-                variants={{
-                  hidden: { opacity: 0, y: 20, scale: 0.98 },
-                  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4 } },
-                }}
-                className={`card-premium overflow-hidden relative transition-shadow ${isOpen ? 'bg-[#F0FDF4] border-[#4ADE80]/30' : ''}`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.4, delay: i * 0.06 }}
+                className={`overflow-hidden rounded-2xl border transition-all duration-300 ${
+                  isOpen
+                    ? 'border-[#4ADE80]/50 bg-[#F7FBF8] shadow-[0_14px_34px_-20px_rgba(34,197,94,0.45)]'
+                    : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E0] hover:shadow-sm'
+                }`}
               >
-                <span
-                  className={`absolute left-0 top-0 bottom-0 w-1 bg-mint transition-transform duration-300 ease-out origin-top ${
-                    isOpen ? 'scale-y-100' : 'scale-y-0'
-                  }`}
-                />
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-[#4ADE80]/5 transition-colors duration-200"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                 >
-                  <span className="text-sm font-semibold text-slate-800 pr-4">{item.q}</span>
+                  <span className={`text-[15px] font-semibold transition-colors ${isOpen ? 'text-[#16a34a]' : 'text-slate-800'}`}>
+                    {item.q}
+                  </span>
                   <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                    className="flex-shrink-0 text-slate-500"
+                    animate={{ rotate: isOpen ? 45 : 0 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                    className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full ring-1 transition-colors ${
+                      isOpen ? 'bg-[#4ADE80] text-white ring-[#4ADE80]' : 'bg-[#F7F9F7] text-slate-500 ring-[#E2E8F0]'
+                    }`}
                   >
-                    <ChevronDown size={18} />
+                    <Plus size={15} />
                   </motion.span>
                 </button>
                 <AnimatePresence initial={false}>
@@ -61,27 +51,18 @@ export default function FAQ() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeInOut' }}
-                      className="overflow-hidden bg-[#4ADE80]/[0.02]"
+                      transition={{ duration: 0.28, ease: 'easeInOut' }}
+                      className="overflow-hidden"
                     >
-                      <motion.p
-                        initial={{ y: -10, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -10, opacity: 0 }}
-                        transition={{ duration: 0.2, delay: 0.05 }}
-                        className="px-6 pb-4 text-sm text-[#718096] leading-relaxed pt-2 border-t border-slate-100"
-                      >
-                        {item.a}
-                      </motion.p>
+                      <p className="px-6 pb-5 text-sm leading-relaxed text-[#718096]">{item.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </motion.div>
             );
           })}
-        </motion.div>
+        </div>
       </div>
-      <div className="section-divider absolute bottom-0 left-0 right-0" />
     </section>
   );
 }
