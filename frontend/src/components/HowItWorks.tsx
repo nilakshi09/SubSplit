@@ -1,102 +1,89 @@
 import { motion } from 'framer-motion';
 import { Mail, Users, Zap } from 'lucide-react';
-import FadeInOnScroll from './FadeInOnScroll';
+import SectionHeading from './SectionHeading';
 
 const steps = [
   {
-    num: '1',
+    num: '01',
     icon: Mail,
     title: 'Connect Gmail',
     desc: 'SubSplit scans incoming billing emails to detect subscription charges automatically.',
+    tint: 'bg-blue-50 text-blue-500 ring-blue-100',
   },
   {
-    num: '2',
+    num: '02',
     icon: Users,
     title: 'Assign your group',
     desc: 'Tell us who shares each subscription and how to split it. Takes 30 seconds.',
+    tint: 'bg-violet-50 text-violet-500 ring-violet-100',
   },
   {
-    num: '3',
+    num: '03',
     icon: Zap,
     title: 'It runs itself',
     desc: 'Every time a charge lands, balances update and reminders go out with a one-tap payment link.',
+    tint: 'bg-[#F0FDF4] text-[#16a34a] ring-[#BBF7D0]',
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="app-bg py-24 px-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#E2E8F0_1px,transparent_1px),linear-gradient(to_bottom,#E2E8F0_1px,transparent_1px)] bg-[size:32px_32px] opacity-30 pointer-events-none" />
-      
-      <div className="max-w-5xl mx-auto relative z-10">
-        <FadeInOnScroll className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-3 heading-hover">
-            Set it up once. Never think about it again.
-          </h2>
-        </FadeInOnScroll>
+    <section id="how-it-works" className="app-bg relative scroll-mt-16 overflow-hidden px-6 py-28">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-40"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px)',
+          backgroundSize: '32px 32px',
+          maskImage: 'radial-gradient(ellipse at center, black 20%, transparent 70%)',
+        }}
+      />
 
-        <div className="grid md:grid-cols-3 gap-8 relative">
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="How it works"
+          title="Set it up once. Never think about it again."
+          subtitle="Three steps, two minutes, zero awkward messages."
+        />
+
+        <div className="relative grid gap-6 md:grid-cols-3">
+          {/* connector line */}
+          <div className="pointer-events-none absolute left-[16%] right-[16%] top-[52px] hidden h-px md:block">
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.2, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full origin-left border-t-2 border-dashed border-[#4ADE80]/40"
+            />
+          </div>
+
           {steps.map((step, i) => (
-            <div key={step.num} className="relative">
-              <motion.div
-                initial={{ opacity: 0, y: 30, scale: 0.95, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.5, delay: i * 0.15, ease: 'easeOut' }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="card-premium p-6 h-full hover:shadow-[0_20px_60px_rgba(74,222,128,0.15)] transition-all duration-300 relative overflow-hidden group"
-              >
-                <span className="absolute left-0 top-0 w-1 bg-mint h-0 group-hover:h-full transition-all duration-300 ease-out" />
-                
-                <div className="flex items-center gap-3 mb-4">
-                  <motion.span
-                    whileHover={{ rotate: 10 }}
-                    className="flex items-center justify-center w-8 h-8 rounded-full bg-mint/15 text-mint font-bold text-sm shadow-[0_4px_12px_rgba(74,222,128,0.3)] group-hover:rotate-10 transition-transform duration-300 cursor-default"
-                  >
-                    {step.num}
-                  </motion.span>
-                  <div className="bg-[#F0FDF4] rounded-xl p-3 w-fit">
-                    <step.icon size={20} className="text-slate-800 group-hover:text-mint transition-colors" />
-                  </div>
-                </div>
-                <h3 className="text-lg font-semibold text-slate-800 mb-2">{step.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{step.desc}</p>
-              </motion.div>
+            <motion.div
+              key={step.num}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.5, delay: i * 0.15, ease: [0.22, 1, 0.36, 1] }}
+              className="group relative h-full overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#4ADE80]/40 hover:shadow-[0_24px_50px_-24px_rgba(34,197,94,0.4)]"
+            >
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4ADE80] via-[#22c55e] to-[#4ADE80] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <span className="pointer-events-none absolute -right-4 -top-6 select-none text-[96px] font-black leading-none text-slate-100 transition-colors duration-300 group-hover:text-[#F0FDF4]">
+                {step.num}
+              </span>
 
-              {i < 2 && (
-                <div className="hidden md:block absolute -right-6 top-10 z-10 w-12 pointer-events-none">
-                  <svg viewBox="0 0 48 12" fill="none" className="w-full overflow-visible">
-                    <motion.path
-                      d="M 0 6 Q 24 0 42 6"
-                      stroke="#4ADE80"
-                      strokeWidth="2"
-                      strokeDasharray="5 5"
-                      strokeOpacity="0.4"
-                      fill="none"
-                      initial={{ pathLength: 0 }}
-                      whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1, delay: 0.5 + i * 0.3 }}
-                    />
-                    <motion.path
-                      d="M 38 2 L 44 6 L 38 10"
-                      stroke="#4ADE80"
-                      strokeWidth="2"
-                      strokeOpacity="0.4"
-                      fill="none"
-                      initial={{ opacity: 0 }}
-                      whileInView={{ opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: 1.2 + i * 0.3 }}
-                    />
-                  </svg>
-                </div>
-              )}
-            </div>
+              <div
+                className={`relative mb-6 flex h-12 w-12 items-center justify-center rounded-2xl ring-1 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${step.tint}`}
+              >
+                <step.icon size={22} />
+              </div>
+              <p className="relative mb-1 text-xs font-semibold uppercase tracking-wider text-[#16a34a]">Step {step.num}</p>
+              <h3 className="relative mb-2 text-lg font-semibold text-slate-800">{step.title}</h3>
+              <p className="relative text-sm leading-relaxed text-slate-500">{step.desc}</p>
+            </motion.div>
           ))}
         </div>
       </div>
-      <div className="section-divider absolute bottom-0 left-0 right-0" />
     </section>
   );
 }

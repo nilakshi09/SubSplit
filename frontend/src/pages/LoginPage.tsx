@@ -138,218 +138,219 @@ export function LoginPage() {
     );
   }
 
+  const isSignup = authMode === 'signup';
+  const inputClass =
+    'w-full rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] py-3 pl-10 pr-4 text-sm text-[#2D3748] placeholder-[#A0AEC0] transition-all duration-200 hover:border-[#CBD5E0] focus:border-[#4ADE80] focus:bg-white focus:shadow-[0_0_0_4px_rgba(74,222,128,0.12)] focus:outline-none';
+  const iconClass =
+    'pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A0AEC0] transition-colors group-focus-within/field:text-[#16a34a]';
+
   return (
-    <div className="min-h-screen flex">
-      {/* LEFT SIDE (hidden on mobile, visible on md+) */}
+    <div className="flex min-h-screen bg-[#F7F9F7]">
+      {/* ── LEFT: brand panel ─────────────────────────────────── */}
       <div
-        className="w-1/2 hidden md:flex flex-col justify-center px-12 lg:px-16 relative overflow-hidden text-white"
-        style={{ background: 'linear-gradient(135deg, #1a2332 0%, #2D3748 40%, #1e3a2e 100%)' }}
+        className="relative hidden w-1/2 flex-col justify-between overflow-hidden px-12 py-10 text-white md:flex lg:px-16"
+        style={{ background: 'linear-gradient(140deg, #18212f 0%, #2D3748 45%, #1b3a2c 100%)' }}
       >
-        {/* Mesh overlay */}
         <div
-          className="absolute inset-0 opacity-30 pointer-events-none"
+          className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage: 'radial-gradient(at 30% 20%, rgba(74,222,128,0.2) 0px, transparent 50%), radial-gradient(at 70% 80%, rgba(74,222,128,0.1) 0px, transparent 50%)'
+            backgroundImage:
+              'radial-gradient(at 20% 15%, rgba(74,222,128,0.18) 0px, transparent 45%), radial-gradient(at 85% 85%, rgba(74,222,128,0.12) 0px, transparent 45%)',
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
           }}
         />
 
-        {/* Floating animated blobs — Hero.tsx pattern */}
-        <motion.div
-          className="absolute w-48 h-48 rounded-full bg-[#4ADE80]/10 blur-3xl"
-          style={{ top: '20%', left: '10%' }}
-          animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-          transition={{ repeat: Infinity, duration: 8, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute w-64 h-64 rounded-full bg-[#4ADE80]/8 blur-3xl"
-          style={{ bottom: '20%', right: '10%' }}
-          animate={{ x: [0, -25, 0], y: [0, 25, 0] }}
-          transition={{ repeat: Infinity, duration: 10, ease: 'easeInOut', delay: 2 }}
-        />
-        <motion.div
-          className="absolute w-32 h-32 rounded-full bg-white/5 blur-3xl"
-          style={{ top: '50%', left: '50%' }}
-          animate={{ x: [0, 20, 0], y: [0, -30, 0] }}
-          transition={{ repeat: Infinity, duration: 12, ease: 'easeInOut', delay: 4 }}
-        />
-
-        {/* Subtle grid pattern */}
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(74,222,128,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,0.3) 1px, transparent 1px)',
-            backgroundSize: '40px 40px'
-          }}
-        />
-
-        <div className="relative z-10 max-w-md">
-          {/* SubSplit logo + tagline */}
-          <div className="flex items-center gap-2.5 mb-8">
-            <motion.div
-              whileHover={{ rotate: 10, scale: 1.1 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="w-12 h-12 bg-[#4ADE80] rounded-xl flex items-center justify-center shadow-lg shadow-[#4ADE80]/30"
-            >
-              <SplitSquareHorizontal className="w-5 h-5 text-white" />
-            </motion.div>
-            <span className="text-2xl font-bold tracking-tight text-white">SubSplit</span>
+        {/* Logo */}
+        <button onClick={() => navigate('/')} className="group relative z-10 flex w-fit items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4ADE80] to-[#22c55e] shadow-lg shadow-[#4ADE80]/30 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+            <SplitSquareHorizontal className="h-5 w-5 text-white" />
           </div>
+          <span className="text-xl font-bold tracking-tight">SubSplit</span>
+        </button>
 
-          {/* Headline — EXACT Hero.tsx stagger pattern */}
+        {/* Headline + preview */}
+        <div className="relative z-10 max-w-md">
           <motion.h1
             variants={headlineContainer}
             initial="hidden"
             animate="show"
-            className="text-4xl lg:text-5xl font-bold mb-4 tracking-tight leading-tight"
+            className="mb-4 text-4xl font-bold leading-[1.1] tracking-tight lg:text-5xl"
           >
-            {['Split', 'smarter.', 'Together.'].map((word) => (
-              <motion.span
-                key={word}
-                variants={headlineWord}
-                className={`inline-block mr-[0.25em] ${word === 'Together.' ? 'text-[#4ADE80]' : 'text-white'}`}
-              >
+            {['Split', 'smarter.'].map((word) => (
+              <motion.span key={word} variants={headlineWord} className="mr-[0.25em] inline-block">
                 {word}
               </motion.span>
             ))}
+            <br />
+            <motion.span
+              variants={headlineWord}
+              className="inline-block bg-gradient-to-r from-[#4ADE80] to-[#86EFAC] bg-clip-text text-transparent"
+            >
+              Together.
+            </motion.span>
           </motion.h1>
-          <p className="text-white/60 text-base lg:text-lg leading-relaxed">
+          <p className="text-base leading-relaxed text-white/60 lg:text-lg">
             SubSplit reads your billing emails and settles the math with your group — silently, every month.
           </p>
 
-          {/* Feature pills */}
-          <div className="flex flex-col gap-2 mt-8">
-            {['Gmail integration', 'Auto-detection', 'One-tap payments'].map((feature) => (
-              <div key={feature} className="flex items-center gap-2 text-white/70 text-sm">
-                <div className="w-5 h-5 rounded-full bg-[#4ADE80]/20 flex items-center justify-center">
-                  <Check size={12} className="text-[#4ADE80]" />
+          {/* Floating product preview */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mt-10"
+          >
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ repeat: Infinity, duration: 6, ease: 'easeInOut' }}
+              className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-2xl shadow-black/30 backdrop-blur-md"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E50914] text-sm font-bold shadow-md">N</div>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold">Netflix charged</p>
+                  <p className="text-xs text-white/50">Detected from Gmail · just now</p>
                 </div>
-                {feature}
+                <span className="text-sm font-bold">₹649</span>
               </div>
-            ))}
-          </div>
+              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                <div className="flex -space-x-2">
+                  {['#4ADE80', '#60A5FA', '#FBBF24', '#F87171'].map((c, i) => (
+                    <div
+                      key={c}
+                      className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#26303f] text-[10px] font-semibold"
+                      style={{ background: c }}
+                    >
+                      {['A', 'J', 'M', 'K'][i]}
+                    </div>
+                  ))}
+                </div>
+                <span className="rounded-full bg-[#4ADE80]/15 px-2.5 py-1 text-xs font-semibold text-[#86EFAC]">
+                  ₹162 each
+                </span>
+              </div>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 1, duration: 0.4 }}
+              className="absolute -right-4 -top-4 flex items-center gap-1.5 rounded-full bg-[#4ADE80] px-3 py-1 text-xs font-semibold text-[#14532d] shadow-lg shadow-[#4ADE80]/30"
+            >
+              <Check size={12} strokeWidth={3} />
+              Balances updated
+            </motion.div>
+          </motion.div>
+        </div>
+
+        {/* Feature row */}
+        <div className="relative z-10 flex flex-wrap gap-2">
+          {['Gmail integration', 'Auto-detection', 'One-tap payments'].map((feature) => (
+            <span
+              key={feature}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/75 backdrop-blur transition-colors hover:border-[#4ADE80]/40 hover:text-white"
+            >
+              <Check size={12} className="text-[#4ADE80]" />
+              {feature}
+            </span>
+          ))}
         </div>
       </div>
 
-      {/* RIGHT SIDE (full width on mobile) */}
-      <div className="w-full md:w-1/2 flex items-center justify-center bg-[#F8FAF8] px-6 py-12 relative overflow-hidden">
-        {/* Subtle dot pattern */}
+      {/* ── RIGHT: auth form ─────────────────────────────────── */}
+      <div className="relative flex w-full items-center justify-center overflow-hidden px-6 py-12 md:w-1/2">
         <div
-          className="absolute inset-0 opacity-[0.03] pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #4ADE80 1px, transparent 1px)',
-            backgroundSize: '20px 20px'
-          }}
+          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(74,222,128,0.12) 0%, transparent 70%)', filter: 'blur(30px)' }}
         />
 
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="w-full max-w-sm mx-auto"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-[400px]"
         >
-          <div className="bg-white rounded-2xl shadow-[0_4px_40px_rgba(0,0,0,0.06)] border border-[#E2E8F0] p-8">
+          {/* Mobile logo */}
+          <button onClick={() => navigate('/')} className="mb-8 flex items-center gap-2 md:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4ADE80] to-[#22c55e] shadow-md shadow-[#4ADE80]/30">
+              <SplitSquareHorizontal className="h-4 w-4 text-white" />
+            </div>
+            <span className="text-lg font-bold text-[#2D3748]">SubSplit</span>
+          </button>
+
+          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.25)]">
             <AnimatePresence mode="wait">
-              <motion.h1
+              <motion.div
                 key={authMode}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="text-2xl font-bold text-[#2D3748] tracking-tight mb-1"
+                className="mb-6"
               >
-                {authMode === 'signup' ? 'Create your account' : 'Welcome back'}
-              </motion.h1>
+                <h1 className="text-2xl font-bold tracking-tight text-[#2D3748]">
+                  {isSignup ? 'Create your account' : 'Welcome back'}
+                </h1>
+                <p className="mt-1 text-sm text-[#718096]">
+                  {isSignup ? 'Start splitting subscriptions in under 2 minutes.' : 'Sign in to see your groups and balances.'}
+                </p>
+              </motion.div>
             </AnimatePresence>
 
-            <AnimatePresence mode="wait">
-              {authMode === 'signup' ? (
-                <motion.p
-                  key="signup-toggle"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-[#718096] text-sm mb-6 bg-[#F0FDF4] rounded-xl p-3 text-center"
-                >
-                  Already have an account?{' '}
-                  <motion.span
-                    className="text-[#16a34a] cursor-pointer font-semibold hover:underline transition-all duration-200"
-                    onClick={() => setAuthMode('signin')}
-                    whileHover={{ color: '#4ADE80' }}
+            {/* Sign in / Sign up segmented toggle */}
+            <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] p-1">
+              {(['signin', 'signup'] as const).map((mode) => {
+                const active = authMode === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setAuthMode(mode)}
+                    className={`relative rounded-lg py-2 text-sm font-medium transition-colors ${
+                      active ? 'text-[#2D3748]' : 'text-[#718096] hover:text-[#2D3748]'
+                    }`}
                   >
-                    Sign in
-                  </motion.span>
-                </motion.p>
-              ) : (
-                <motion.p
-                  key="signin-toggle"
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.2 }}
-                  className="text-[#718096] text-sm mb-6 bg-[#F0FDF4] rounded-xl p-3 text-center"
-                >
-                  Don't have an account?{' '}
-                  <motion.span
-                    className="text-[#16a34a] cursor-pointer font-semibold hover:underline transition-all duration-200"
-                    onClick={() => setAuthMode('signup')}
-                    whileHover={{ color: '#4ADE80' }}
-                  >
-                    Sign up
-                  </motion.span>
-                </motion.p>
-              )}
-            </AnimatePresence>
+                    {active && (
+                      <motion.span
+                        layoutId="auth-toggle"
+                        className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_3px_rgba(16,24,40,0.12)] ring-1 ring-[#E2E8F0]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    <span className="relative">{mode === 'signin' ? 'Sign in' : 'Sign up'}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-            {/* Google button — EXACT same as landing CTA buttons */}
-            <motion.button
+            {/* Google */}
+            <button
               type="button"
               onClick={() => api.auth.googleLogin()}
-              whileHover={{ scale: 1.02, boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white border-2 border-[#E2E8F0] text-[#2D3748] font-medium hover:bg-gray-50 hover:border-[#4ADE80]/30 shadow-sm transition-colors cursor-pointer btn-shimmer"
+              className="group flex w-full items-center justify-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm font-semibold text-[#2D3748] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#4ADE80]/50 hover:shadow-[0_10px_24px_-12px_rgba(16,24,40,0.25)] active:translate-y-0"
             >
-              <svg width="20" height="20" viewBox="0 0 48 48">
-                <path
-                  fill="#EA4335"
-                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                />
-                <path
-                  fill="#4285F4"
-                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                />
+              <svg width="18" height="18" viewBox="0 0 48 48" className="transition-transform duration-300 group-hover:scale-110">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
               </svg>
               Continue with Google
-            </motion.button>
+            </button>
+            <p className="mt-2 text-center text-[11px] text-[#A0AEC0]">Recommended — enables automatic Gmail detection</p>
 
             {/* Divider */}
-            <div className="flex items-center gap-3 my-4">
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex-1 h-px bg-[#E2E8F0] origin-left"
-              />
-              <motion.span
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3, delay: 0.4 }}
-                className="text-xs text-[#718096]"
-              >or</motion.span>
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex-1 h-px bg-[#E2E8F0] origin-right"
-              />
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-[#E2E8F0]" />
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#A0AEC0]">or with email</span>
+              <div className="h-px flex-1 bg-[#E2E8F0]" />
             </div>
 
             <form
@@ -357,124 +358,111 @@ export function LoginPage() {
                 e.preventDefault();
                 handleEmailAuth();
               }}
+              className="space-y-4"
             >
-              {/* Name field (only show when authMode === 'signup') */}
-              {authMode === 'signup' && (
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-[#2D3748] mb-1">
-                    Full name
-                  </label>
-                  <div className="relative">
-                    <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#718096]" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] focus:bg-white text-[#2D3748] placeholder-[#718096] focus:outline-none focus:border-[#4ADE80] focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
-                    />
-                  </div>
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {isSignup && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden"
+                  >
+                    <label className="mb-1.5 block text-xs font-medium text-[#4A5568]">Full name</label>
+                    <div className="group/field relative">
+                      <User size={16} className={iconClass} />
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Your name"
+                        className={inputClass}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              {/* Email field */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-[#2D3748] mb-1">
-                  Email
-                </label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#718096]" />
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[#4A5568]">Email</label>
+                <div className="group/field relative">
+                  <Mail size={16} className={iconClass} />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] focus:bg-white text-[#2D3748] placeholder-[#718096] focus:outline-none focus:border-[#4ADE80] focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              {/* Password field */}
-              <div className="mb-6">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-sm font-medium text-[#2D3748]">
-                    Password
-                  </label>
-                  {authMode === 'signin' && (
-                    <span
-                      className="text-xs text-[#4ADE80] cursor-pointer"
-                      onClick={() =>
-                        toast('Use Google sign-in to reset password', { icon: 'ℹ️' })
-                      }
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#4A5568]">Password</label>
+                  {!isSignup && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-[#16a34a] transition-colors hover:text-[#22c55e] hover:underline"
+                      onClick={() => toast('Use Google sign-in to reset password', { icon: 'ℹ️' })}
                     >
                       Forgot password?
-                    </span>
+                    </button>
                   )}
                 </div>
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#718096]" />
+                <div className="group/field relative">
+                  <Lock size={16} className={iconClass} />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min. 6 characters"
-                    className="w-full pl-10 pr-12 py-3 rounded-xl border border-[#E2E8F0] bg-[#F7F9F7] focus:bg-white text-[#2D3748] placeholder-[#718096] focus:outline-none focus:border-[#4ADE80] focus:shadow-[0_0_0_3px_rgba(74,222,128,0.1)] transition-all duration-200"
+                    className={`${inputClass} pr-11`}
                   />
-                  <motion.button
+                  <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#718096] hover:text-[#2D3748] transition-colors duration-200"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#A0AEC0] transition-colors hover:bg-[#F0FDF4] hover:text-[#16a34a]"
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </motion.button>
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
                 </div>
               </div>
 
-              {/* Submit button — EXACT same as hero "Sign Up Free" gradient CTA */}
-              <motion.button
+              <button
                 type="submit"
                 disabled={isSubmitting}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                className="group w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#4ADE80] via-[#22c55e] to-[#4ADE80] bg-[length:200%_auto] hover:bg-[position:100%_0] text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg shadow-[#4ADE80]/25 hover:shadow-[0_8px_30px_rgba(74,222,128,0.4)] transition-all duration-500 disabled:opacity-50 btn-shimmer"
+                className="btn-shimmer group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#4ADE80] to-[#22c55e] px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#4ADE80]/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(34,197,94,0.55)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
-                    <motion.div
-                      className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                    />
-                    Please wait...
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                    Please wait…
                   </>
-                ) : authMode === 'signup' ? (
-                  <span className="flex items-center gap-1">
-                    Create account <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-                  </span>
                 ) : (
-                  <span className="flex items-center gap-1">
-                    Sign In <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-                  </span>
+                  <>
+                    {isSignup ? 'Create account' : 'Sign in'}
+                    <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  </>
                 )}
-              </motion.button>
+              </button>
             </form>
 
-            {/* Terms (signup only) */}
-            {authMode === 'signup' && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-center text-xs text-[#718096] mt-4"
-              >
+            {isSignup && (
+              <p className="mt-4 text-center text-xs text-[#718096]">
                 By creating an account, you agree to our{' '}
-                <span className="text-[#4ADE80] cursor-pointer hover:text-[#22c55e] transition-colors duration-200">Terms</span> and{' '}
-                <span className="text-[#4ADE80] cursor-pointer hover:text-[#22c55e] transition-colors duration-200">Privacy Policy</span>.
-              </motion.p>
+                <span className="cursor-pointer font-medium text-[#16a34a] hover:underline">Terms</span> and{' '}
+                <span className="cursor-pointer font-medium text-[#16a34a] hover:underline">Privacy Policy</span>.
+              </p>
             )}
           </div>
+
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[#A0AEC0]">
+            <Lock size={12} />
+            We only read billing emails — never your personal mail.
+          </p>
         </motion.div>
       </div>
     </div>

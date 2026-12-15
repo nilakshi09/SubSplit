@@ -1,36 +1,57 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import { Logo } from './Navbar';
+
+const columns = [
+  { title: 'Product', links: [{ label: 'How it Works', href: '#how-it-works' }, { label: 'Pricing', href: '#pricing' }, { label: 'FAQ', href: '#faq' }] },
+  { title: 'Company', links: [{ label: 'Privacy', href: '#' }, { label: 'Terms', href: '#' }, { label: 'Contact', href: '#' }] },
+];
 
 export default function Footer() {
   const [showTopBtn, setShowTopBtn] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowTopBtn(window.scrollY > 400);
-    };
+    const handleScroll = () => setShowTopBtn(window.scrollY > 400);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   return (
     <>
-      <footer className="bg-bg border-t border-slate-200 py-10 px-6 relative">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <motion.a
-            href="#"
-            whileHover={{ y: -2, scale: 1.03 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 10 }}
-            className="flex items-center gap-0.5 text-lg font-bold text-slate-800"
-          >
-            SubSplit<span className="text-mint">.</span>
-          </motion.a>
-          <div className="flex items-center gap-6 text-sm text-slate-500">
-            <a href="#" className="hover:text-slate-800 transition-colors nav-link-hover py-0.5">Privacy</a>
-            <a href="#" className="hover:text-slate-800 transition-colors nav-link-hover py-0.5">Terms</a>
-            <a href="#" className="hover:text-slate-800 transition-colors nav-link-hover py-0.5">Contact</a>
+      <footer className="border-t border-[#E2E8F0] bg-bg px-6 pb-8 pt-14">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col gap-10 md:flex-row md:justify-between">
+            <div className="max-w-xs">
+              <Logo />
+              <p className="mt-4 text-sm leading-relaxed text-slate-500">
+                Automatic subscription splitting for friend groups, flatmates and families.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-12">
+              {columns.map((col) => (
+                <div key={col.title}>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{col.title}</p>
+                  <ul className="space-y-2">
+                    {col.links.map((l) => (
+                      <li key={l.label}>
+                        <a
+                          href={l.href}
+                          className="text-sm text-slate-600 transition-colors hover:text-[#16a34a]"
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
-          <p className="text-xs text-slate-400">Made for friend groups everywhere.</p>
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#EEF2F0] pt-6 text-xs text-slate-400 sm:flex-row">
+            <p>© {new Date().getFullYear()} SubSplit. All rights reserved.</p>
+            <p>Made for friend groups everywhere 💚</p>
+          </div>
         </div>
       </footer>
 
@@ -40,13 +61,12 @@ export default function Footer() {
             initial={{ opacity: 0, scale: 0.5, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.5, y: 20 }}
-            whileHover={{ scale: 1.1, boxShadow: '0 8px 25px rgba(74,222,128,0.4)' }}
             whileTap={{ scale: 0.9 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-mint text-white flex items-center justify-center shadow-lg shadow-mint/30 transition-shadow cursor-pointer"
+            className="group fixed bottom-8 right-8 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#4ADE80] to-[#22c55e] text-white shadow-lg shadow-[#4ADE80]/30 transition-all hover:-translate-y-1 hover:shadow-[0_12px_28px_-8px_rgba(34,197,94,0.6)]"
             aria-label="Scroll to top"
           >
-            <ArrowUp size={20} />
+            <ArrowUp size={18} className="transition-transform group-hover:-translate-y-0.5" />
           </motion.button>
         )}
       </AnimatePresence>
