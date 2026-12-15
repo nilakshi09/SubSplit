@@ -71,7 +71,9 @@ export async function notifyChargeDetected(
     userId,
     type: 'charge_detected',
     title: `${serviceName} charged`,
-    body: `${currencySymbol}${amount.toFixed(2)} detected from ${serviceName}. Balances updated.`,
+    body: groupId
+      ? `${currencySymbol}${amount.toFixed(2)} detected from ${serviceName}. Balances updated.`
+      : `${currencySymbol}${amount.toFixed(2)} detected from ${serviceName}. Charge recorded.`,
     groupId,
     subscriptionId,
     actionUrl: groupId ? `/groups/${groupId}` : '/dashboard',
@@ -88,6 +90,24 @@ export async function notifyChargeDetected(
       actionUrl: `/groups/${groupId}`,
     });
   }
+}
+
+export async function notifySubscriptionDetected(
+  userId: string,
+  serviceName: string,
+  amount: number,
+  currency: string
+): Promise<void> {
+  const currencySymbol = currency === 'INR' ? '₹' : '$';
+
+  await createNotification({
+    userId,
+    // DB notification types have no dedicated "detected" type; reuse charge_detected
+    type: 'charge_detected',
+    title: `New subscription found: ${serviceName}`,
+    body: `${currencySymbol}${amount.toFixed(2)} from ${serviceName} was found in your Gmail. Review it in Pending Review.`,
+    actionUrl: '/dashboard',
+  });
 }
 
 export async function notifySettlementReceived(
