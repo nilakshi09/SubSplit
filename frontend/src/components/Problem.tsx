@@ -34,22 +34,6 @@ export default function Problem() {
               and the imbalance compounds.
             </p>
           </FadeInOnScroll>
-          <FadeInOnScroll delay={0.4}>
-            <div className="mt-8 grid max-w-sm grid-cols-2 gap-3">
-              {[
-                { v: '₹2,400+', l: 'fronted per year, on average' },
-                { v: '3 of 4', l: 'reminders go unanswered' },
-              ].map((s) => (
-                <div
-                  key={s.l}
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F7F9F7] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#4ADE80]/40 hover:bg-white hover:shadow-md"
-                >
-                  <p className="text-2xl font-bold tracking-tight text-slate-800">{s.v}</p>
-                  <p className="mt-1 text-xs text-slate-500">{s.l}</p>
-                </div>
-              ))}
-            </div>
-          </FadeInOnScroll>
         </div>
 
         {/* Chat mock */}
